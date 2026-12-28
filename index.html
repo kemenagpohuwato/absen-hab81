@@ -43,7 +43,26 @@
       background-color: #f1f5f9;
       min-height: 100vh;
     }
-    /* Menghilangkan latar hitam solid JPG agar menyatu dengan warna hijau tua header */
+    /* Latar header hijau tua dengan foto Monumen Tilongolo Nani Wartabone */
+    .hero-header {
+      background-color: #042f1a;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(4, 47, 26, 0.78) 0%,
+          rgba(4, 47, 26, 0.72) 55%,
+          rgba(6, 78, 59, 0.84) 100%
+        ),
+        url('./assets/Patung-Nani-Wartabone-sss.webp');
+      background-size: cover;
+      /* Ubah 30% (mis. 20% naik atau 45% turun) untuk mengatur framing patung */
+      background-position: center 30%;
+      background-repeat: no-repeat;
+    }
+    .hero-header header {
+      text-shadow: 0 1px 4px rgba(4, 47, 26, 0.7);
+    }
+    /* Menghilangkan latar hitam solid JPG agar menyatu dengan header hijau tua */
     .logo-blend {
       mix-blend-mode: lighten;
       filter: contrast(1.12);
@@ -84,12 +103,13 @@
     ⚠️ Kamera, GPS, dan PWA mewajibkan koneksi <b>HTTPS</b> (GitHub Pages).
   </div>
 
-  <!-- BLOK HEADER HIJAU FULL-WIDTH -->
-  <div class="bg-gradient-to-b from-brand-950 via-brand-900 to-brand-800 pb-14 shadow-inner">
+  <!-- BLOK HEADER HIJAU FULL-WIDTH DENGAN LATAR MONUMEN NANI WARTABONE -->
+  <!-- Catatan: jangan tambahkan relative/z-index pada pembungkus dalam agar mix-blend logo tetap menyatu -->
+  <div class="hero-header pb-14 shadow-inner">
     <div class="max-w-2xl mx-auto px-4 pt-4">
 
       <!-- BANNER INSTALL PWA -->
-      <div id="pwaInstallBanner" class="hidden mb-3 bg-black/25 border border-emerald-400/35 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow">
+      <div id="pwaInstallBanner" class="hidden mb-3 bg-black/30 border border-emerald-400/35 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow">
         <div class="min-w-0">
           <p class="text-xs font-extrabold text-amber-300">Pasang di Layar Utama HP</p>
           <p class="text-[11px] text-emerald-100 truncate">Akses absensi lebih cepat seperti aplikasi biasa.</p>
@@ -113,7 +133,7 @@
           <div class="min-w-0 space-y-0.5">
             <p id="hdrInstansi" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200 leading-snug">Kantor Kementerian Agama Kab. Pohuwato</p>
             <h1 id="hdrJudul" class="text-lg sm:text-2xl font-black leading-tight text-white">Upacara Puncak HAB ke-81</h1>
-            <p id="hdrTagline" class="text-[11px] italic text-emerald-100/90 leading-snug">Bersama dalam Harmoni, Berdampak untuk Negeri, Wujudkan Indonesia Maju</p>
+            <p id="hdrTagline" class="text-[11px] italic text-emerald-100/95 leading-snug">Bersama dalam Harmoni, Berdampak untuk Negeri, Wujudkan Indonesia Maju</p>
             <p id="hdrClock" class="text-[11px] text-amber-300 font-mono font-bold pt-1">--:--:-- WITA</p>
           </div>
         </div>
@@ -121,7 +141,7 @@
         <!-- ACTION BAR HEADER -->
         <div class="flex items-center justify-end gap-2 mt-4">
           <button id="btnOpenRiwayat" type="button"
-            class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white transition flex items-center gap-1.5">
+            class="px-3 py-1.5 rounded-xl bg-black/25 hover:bg-black/35 border border-white/35 backdrop-blur-[2px] text-xs font-bold text-white transition flex items-center gap-1.5">
             <span>📄</span> <span>Bukti Hadir</span>
           </button>
           <button id="btnOpenAdmin" type="button"
@@ -263,7 +283,8 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 disabled:bg-slate-100">
                 <option value="PNS">PNS</option>
                 <option value="PPPK">PPPK</option>
-                <option value="Non-ASN">Non-ASN / Kontrak</option>                
+                <option value="Non-ASN">Non-ASN / Kontrak</option>
+                <option value="DWP / Tamu">DWP / Tamu</option>
               </select>
             </div>
           </div>
@@ -1185,7 +1206,6 @@
       const r = readLocalReceipt();
       const kunciAktif = isKunciHpAktif();
 
-      // Update keterangan aturan perangkat di bawah tombol kirim
       $('txtDeviceRuleHint').textContent = kunciAktif
         ? '1 perangkat hanya berlaku untuk 1 pegawai pada kegiatan ini.'
         : 'Mode multi-pegawai aktif: 1 HP dapat dipakai bergantian dengan NIP dan selfie masing-masing.';
@@ -1254,7 +1274,6 @@
       $('pegInfoMsg').textContent = '';
       $('chkPernyataan').checked = false;
 
-      // Reset area kamera agar wajib ambil foto selfie baru
       $('camVideo').classList.add('hidden');
       $('camPreview').classList.add('hidden');
       $('camPreview').removeAttribute('src');
@@ -1265,7 +1284,6 @@
       $('btnCaptureCam').disabled = true;
       $('btnRetakeCam').classList.add('hidden');
 
-      // Acak pose baru; Token Upacara & titik GPS dipertahankan agar antrean lebih cepat
       acakTantangan();
       renderGpsBox();
     }

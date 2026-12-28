@@ -1,0 +1,26 @@
+{
+  "name": "Presensi Upacara HAB ke-81 — Kemenag Pohuwato",
+  "short_name": "Absen HAB 81",
+  "description": "Daftar hadir online Upacara HAB ke-81 terverifikasi lokasi GPS dan foto selfie langsung.",
+  "lang": "id-ID",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#042f1a",
+  "theme_color": "#064e3b",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

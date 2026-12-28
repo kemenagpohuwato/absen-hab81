@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#065f46" />
-  <title>Daftar Hadir Online — HAB ke-81</title>
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="description" content="Presensi Online Upacara Puncak HAB ke-81 terverifikasi lokasi GPS dan foto selfie langsung." />
+  <title>Presensi Upacara HAB ke-81</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23065f46'/%3E%3Cpath d='M32 12l6 12 13 2-9.5 9.2 2.2 13L32 42l-11.7 6.2 2.2-13L13 26l13-2z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <meta name="apple-mobile-web-app-title" content="Absen HAB 81" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -17,10 +25,12 @@
             brand: {
               50: '#ecfdf5',
               100: '#d1fae5',
-              600: '#059669',
+              500: '#22c55e',
+              600: '#16a34a',
               700: '#047857',
               800: '#065f46',
-              900: '#064e3b'
+              900: '#064e3b',
+              950: '#042f1a'
             }
           }
         }
@@ -30,14 +40,14 @@
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: linear-gradient(180deg, #064e3b 0%, #065f46 180px, #f1f5f9 180px, #f1f5f9 100%);
+      background: linear-gradient(180deg, #042f1a 0%, #065f46 210px, #f1f5f9 210px, #f1f5f9 100%);
       min-height: 100vh;
     }
     .mirror-video { transform: scaleX(-1); }
     .glass-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner {
@@ -58,107 +68,126 @@
 </head>
 <body class="text-slate-800 antialiased pb-12">
 
-  <!-- SETUP BANNER JIKA GAS_URL BELUM DIISI -->
-  <div id="setupBanner" class="hidden bg-amber-500 text-amber-950 text-xs font-semibold px-4 py-2 text-center">
-    ⚠️ URL Web App Google Apps Script belum diatur di variabel <code>GAS_URL</code> pada file <code>index.html</code>.
+  <!-- BANNER PERINGATAN -->
+  <div id="offlineBanner" class="hidden bg-slate-900 text-amber-300 text-xs font-semibold px-4 py-2 text-center">
+    ⚠️ Koneksi internet terputus. Nyalakan data seluler/Wi-Fi untuk mengirim kehadiran.
   </div>
-
-  <!-- HTTPS WARNING JIKA DIBUKA DARI HTTP / FILE:// -->
+  <div id="setupBanner" class="hidden bg-amber-500 text-amber-950 text-xs font-semibold px-4 py-2 text-center">
+    ⚠️ URL Web App Google Apps Script belum dipasang di variabel <code>GAS_URL</code> pada <code>index.html</code>.
+  </div>
   <div id="httpsBanner" class="hidden bg-red-600 text-white text-xs font-semibold px-4 py-2 text-center">
-    ⚠️ Kamera & GPS mewajibkan koneksi <b>HTTPS</b> (GitHub Pages). Jangan dibuka langsung dari file lokal.
+    ⚠️ Kamera, GPS, dan PWA mewajibkan koneksi <b>HTTPS</b> (GitHub Pages).
   </div>
 
   <!-- CONTAINER UTAMA -->
-  <div class="max-w-3xl mx-auto px-4 pt-5">
+  <div class="max-w-2xl mx-auto px-4 pt-4">
 
-    <!-- HEADER -->
-    <header class="flex items-start justify-between gap-3 text-white mb-5">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="logoWrap" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center shrink-0 overflow-hidden shadow">
-          <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2l2.6 5.6 6.2.8-4.5 4.3 1.1 6.1L12 15.8l-5.4 3 1.1-6.1-4.5-4.3 6.2-.8L12 2z"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <p id="hdrInstansi" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-200 truncate">Memuat instansi...</p>
-          <h1 id="hdrJudul" class="text-lg sm:text-xl font-extrabold leading-tight truncate">HAB ke-81</h1>
-          <p id="hdrClock" class="text-xs text-emerald-100/90 font-mono mt-0.5">--:--:-- WITA</p>
+    <!-- BANNER INSTALL PWA -->
+    <div id="pwaInstallBanner" class="hidden mb-3 bg-emerald-950/90 border border-emerald-400/40 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+      <div class="min-w-0">
+        <p class="text-xs font-extrabold text-amber-300">Pasang di Layar Utama HP</p>
+        <p class="text-[11px] text-emerald-100 truncate">Akses absensi lebih cepat seperti aplikasi biasa.</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnInstallPwa" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-extrabold">
+          Pasang
+        </button>
+        <button id="btnDismissPwa" type="button" aria-label="Tutup" class="px-2 py-1.5 text-emerald-200 hover:text-white text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- HEADER HERO DENGAN LOGO HAB 81 -->
+    <header class="text-white mb-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Bingkai gelap agar logo potret berlatar hitam menyatu elegan -->
+          <div class="w-16 h-24 sm:w-[72px] sm:h-28 rounded-2xl bg-black border border-emerald-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
+            <img id="hdrLogoImg" src="./assets/logo-hab81.jpg" alt="Logo HAB ke-81"
+              class="w-full h-full object-contain"
+              onerror="handleLogoError(this)" />
+          </div>
+          <div class="min-w-0 space-y-0.5">
+            <p id="hdrInstansi" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200 leading-snug">Kantor Kementerian Agama Kab. Pohuwato</p>
+            <h1 id="hdrJudul" class="text-lg sm:text-xl font-black leading-tight text-white">Upacara Puncak HAB ke-81</h1>
+            <p id="hdrTagline" class="text-[11px] italic text-emerald-100/90 leading-snug">Bersama dalam Harmoni, Berdampak untuk Negeri, Wujudkan Indonesia Maju</p>
+            <p id="hdrClock" class="text-[11px] text-amber-300 font-mono font-bold pt-1">--:--:-- WITA</p>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnOpenRiwayat" type="button" title="Cek Bukti Hadir Saya"
-          class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span class="hidden sm:inline">Riwayat</span>
+      <!-- ACTION BAR HEADER -->
+      <div class="flex items-center justify-end gap-2 mt-3">
+        <button id="btnOpenRiwayat" type="button"
+          class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white transition flex items-center gap-1.5">
+          📄 <span>Bukti Hadir</span>
         </button>
-        <button id="btnOpenAdmin" type="button" title="Panel Panitia / Admin"
-          class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-bold shadow transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          <span>Admin</span>
+        <button id="btnOpenAdmin" type="button"
+          class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+          🔒 <span>Admin</span>
         </button>
       </div>
     </header>
 
     <!-- =======================================================
-         VIEW 1: FORM KEHADIRAN PESERTA
+         VIEW 1: FORM KEHADIRAN UPACARA (1 SESI)
          ======================================================= -->
     <main id="viewPeserta" class="space-y-4">
 
-      <!-- SUBTITLE & STATUS KEAMANAN -->
-      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p id="hdrSubjudul" class="text-sm font-semibold text-slate-800">Daftar Hadir Digital Terverifikasi Lokasi & Selfie</p>
-          <p class="text-xs text-slate-500 mt-0.5">Presensi wajib di lokasi kegiatan • Tidak bisa diwakilkan perangkat lain</p>
-        </div>
-        <button id="btnRefreshInit" type="button" class="text-xs font-semibold text-brand-700 hover:text-brand-900 bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-100">
-          ↻ Muat Ulang Sesi
-        </button>
-      </div>
-
-      <!-- PILIH SESI -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">1</span>
-            Pilih Sesi Kegiatan
-          </h2>
-          <span id="sesiCountBadge" class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 Aktif</span>
-        </div>
-        <div id="sesiContainer" class="space-y-2.5">
-          <div class="text-center py-6 text-sm text-slate-500">
-            <span class="spinner spinner-dark mr-2 align-middle"></span> Memuat daftar sesi kegiatan...
+      <!-- INFO UPACARA RINGKAS -->
+      <section class="glass-card rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="badgeStatusAbsen" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-600 shrink-0">MEMUAT...</span>
+            <span id="infoLokasiNama" class="text-xs font-bold text-slate-800 truncate">Menghubungkan ke server...</span>
           </div>
+          <button id="btnRefreshInit" type="button" class="text-xs font-bold text-brand-700 hover:text-brand-900 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-100 shrink-0">
+            ↻ Muat
+          </button>
         </div>
+        <div id="infoMetaLine" class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+          <span>📅 --</span>
+          <span>⏰ --:-- – --:-- WITA</span>
+          <span>📍 Radius -- m</span>
+        </div>
+        <p id="warnClosed" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+          Presensi upacara saat ini sedang ditutup oleh panitia.
+        </p>
+        <p id="warnNoGpsSet" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">
+          ⚠️ Titik koordinat lokasi upacara belum diatur panitia di menu Admin.
+        </p>
       </section>
 
-      <!-- KARTU BUKTI HADIR JIKA SUDAH ABSEN DI PERANGKAT INI -->
-      <section id="alreadyCheckedCard" class="hidden glass-card rounded-2xl p-5 border-emerald-200 bg-emerald-50/70">
+      <!-- KARTU BUKTI HADIR JIKA PERANGKAT INI SUDAH ABSEN -->
+      <section id="alreadyCheckedCard" class="hidden glass-card rounded-2xl p-5 border-2 border-emerald-400 bg-emerald-50/70 space-y-3">
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           </div>
           <div class="flex-1 min-w-0">
-            <h3 class="text-base font-extrabold text-emerald-900">Kehadiran Sudah Tercatat</h3>
-            <p class="text-xs text-emerald-800 mt-0.5">Perangkat ini sudah menyimpan bukti presensi sah untuk sesi ini (terkunci agar tidak dipakai mewakili pegawai lain).</p>
-            <div id="alreadyCheckedDetail" class="mt-3 text-xs bg-white rounded-xl p-3 border border-emerald-100 space-y-1"></div>
+            <h2 class="text-base font-extrabold text-emerald-900">Kehadiran Sudah Tercatat</h2>
+            <p class="text-xs text-emerald-800 mt-0.5">Perangkat ini terkunci agar tidak dapat dipakai mewakili pegawai lain pada Upacara HAB ke-81.</p>
           </div>
         </div>
+        <div id="alreadyCheckedDetail" class="text-xs bg-white rounded-xl p-3.5 border border-emerald-200 space-y-1"></div>
+        <button id="btnVerifyAgain" type="button"
+          class="w-full py-2 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900">
+          ↻ Cek Ulang Status dari Server
+        </button>
       </section>
 
-      <!-- WRAPPER FORM (DISEMBUNYIKAN JIKA SUDAH ABSEN DI SESI TERPILIH) -->
-      <div id="formAbsenWrap" class="hidden space-y-4">
+      <!-- FORM PRESENSI -->
+      <div id="formAbsenWrap" class="space-y-4">
 
-        <!-- STEP 2: IDENTITAS & TOKEN -->
+        <!-- LANGKAH 1: IDENTITAS & TOKEN -->
         <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">2</span>
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">1</span>
             Identitas Pegawai & Kode Acara
           </h2>
 
-          <div id="wrapTokenSesi" class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <label for="inpTokenSesi" class="block text-xs font-bold text-amber-900 mb-1">
-              Kode Token Sesi (Diumumkan Panitia di Lokasi) *
+          <div id="wrapTokenSesi" class="bg-amber-50 border border-amber-300 rounded-xl p-3">
+            <label for="inpTokenSesi" class="block text-xs font-bold text-amber-950 mb-1">
+              Kode Token Upacara (Diumumkan Panitia di Lokasi) *
             </label>
             <input id="inpTokenSesi" type="text" maxlength="10" autocomplete="off"
               placeholder="Contoh: AB7K9P"
@@ -210,39 +239,38 @@
           <div>
             <label for="inpUnitKerja" class="block text-xs font-bold text-slate-700 mb-1">Unit Kerja / Seksi / Madrasah / KUA *</label>
             <input id="inpUnitKerja" list="dlUnitKerja" type="text"
-              placeholder="Contoh: Subbag Tata Usaha / KUA Marisa"
+              placeholder="Contoh: Subbag Tata Usaha / Seksi PHU / KUA Marisa"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 disabled:bg-slate-100" />
             <datalist id="dlUnitKerja"></datalist>
           </div>
         </section>
 
-        <!-- STEP 3: DETEKSI LOKASI GPS -->
+        <!-- LANGKAH 2: LOKASI GPS -->
         <section id="secLokasi" class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">3</span>
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">2</span>
               Verifikasi Lokasi GPS
             </h2>
             <button id="btnGetGps" type="button"
-              class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
+              class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">
               📍 Ambil Lokasi
             </button>
           </div>
-
-          <div id="gpsStatusBox" class="rounded-xl p-3.5 border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+          <div id="gpsStatusBox" class="rounded-xl p-3.5 border border-slate-200 bg-slate-50 text-xs space-y-1">
             <p class="font-semibold text-slate-700">Lokasi belum diambil.</p>
-            <p class="text-slate-500">Pastikan GPS HP aktif dengan mode <b>Akurasi Tinggi</b> dan izinkan browser mengakses lokasi.</p>
+            <p class="text-slate-500">Pastikan GPS HP aktif (mode <b>Akurasi Tinggi</b>) saat berada di area upacara.</p>
           </div>
         </section>
 
-        <!-- STEP 4: KAMERA SELFIE LANGSUNG (TANPA GALERI) -->
+        <!-- LANGKAH 3: SELFIE LIVE -->
         <section id="secKamera" class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">4</span>
-              Foto Selfie di Lokasi Kegiatan
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs flex items-center justify-center font-bold">3</span>
+              Foto Selfie di Lokasi Upacara
             </h2>
-            <span class="text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full">Live Only</span>
+            <span class="text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full">LIVE ONLY</span>
           </div>
 
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2">
@@ -250,27 +278,25 @@
               <span class="text-emerald-700 font-semibold block">Instruksi Pose Anti-Titip:</span>
               <span id="txtTantangan" class="font-extrabold text-emerald-950 text-sm">Memuat tantangan...</span>
             </div>
-            <button id="btnAcakTantangan" type="button" title="Ganti tantangan"
-              class="text-xs font-bold text-emerald-800 bg-white border border-emerald-300 px-2.5 py-1.5 rounded-lg shrink-0">
-              ↻
-            </button>
+            <button id="btnAcakTantangan" type="button" title="Acak ulang pose"
+              class="text-xs font-bold text-emerald-800 bg-white border border-emerald-300 px-2.5 py-1.5 rounded-lg shrink-0">↻</button>
           </div>
 
-          <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] flex items-center justify-center border border-slate-300">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-[4/3] flex items-center justify-center border border-slate-300">
             <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover mirror-video hidden"></video>
             <img id="camPreview" alt="Hasil Selfie" class="w-full h-full object-cover hidden" />
             <div id="camPlaceholder" class="text-center text-slate-300 p-6 space-y-2">
               <svg class="w-10 h-10 mx-auto text-slate-400" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              <p class="text-xs">Kamera belum aktif. Foto wajib diambil langsung (tidak bisa unggah dari galeri).</p>
+              <p class="text-xs">Kamera belum aktif. Tidak bisa memilih foto dari galeri.</p>
             </div>
-            <div id="camBadgeLive" class="hidden absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide">
+            <div id="camBadgeLive" class="hidden absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
               ● KAMERA AKTIF
             </div>
           </div>
 
           <div class="flex flex-wrap gap-2">
             <button id="btnStartCam" type="button"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+              class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold">
               📷 Buka Kamera Selfie
             </button>
             <button id="btnCaptureCam" type="button" disabled
@@ -278,75 +304,71 @@
               ● Ambil Foto & Stempel Lokasi
             </button>
             <button id="btnRetakeCam" type="button"
-              class="hidden flex-1 py-2.5 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold">
+              class="hidden flex-1 py-2.5 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold">
               ↻ Ulangi Foto Selfie
             </button>
           </div>
           <canvas id="camCanvas" class="hidden"></canvas>
-          <p class="text-[11px] text-slate-500">Pastikan wajah Anda dan suasana/latar kegiatan terlihat jelas pada foto.</p>
+          <p class="text-[11px] text-slate-500">Pastikan wajah dan latar lapangan upacara terlihat jelas.</p>
         </section>
 
-        <!-- PERNYATAAN & TOMBOL KIRIM -->
+        <!-- PERNYATAAN & KIRIM -->
         <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
             <input id="chkPernyataan" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-emerald-700 shrink-0" />
-            <span>Saya menyatakan benar berada di lokasi kegiatan <b>HAB ke-81</b> secara pribadi, dan tidak mewakili/mengisi kehadiran atas nama pegawai lain.</span>
+            <span>Saya menyatakan benar mengikuti <b>Upacara HAB ke-81</b> secara langsung di lokasi, dan tidak mengisi kehadiran atas nama pegawai lain.</span>
           </label>
-
           <button id="btnSubmitAbsen" type="button"
-            class="w-full py-3.5 rounded-2xl bg-brand-800 hover:bg-brand-900 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-60">
-            <span>Kirim Kehadiran Sekarang</span>
+            class="w-full py-3.5 rounded-2xl bg-brand-800 hover:bg-brand-900 text-white font-extrabold text-sm shadow-lg transition disabled:opacity-60">
+            Kirim Kehadiran Upacara
           </button>
-          <p id="submitHint" class="text-[11px] text-center text-slate-500">ID Perangkat terdeteksi otomatis untuk keamanan anti-titip absen.</p>
+          <p class="text-[11px] text-center text-slate-500">1 perangkat hanya berlaku untuk 1 pegawai pada kegiatan ini.</p>
         </section>
       </div>
 
-      <!-- KARTU SUKSES BARU -->
+      <!-- KARTU SUKSES -->
       <section id="successCard" class="hidden glass-card rounded-2xl p-5 border-2 border-emerald-500 space-y-4">
         <div class="text-center space-y-1">
           <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           </div>
           <h3 class="text-lg font-extrabold text-emerald-900">Presensi Berhasil Tercatat!</h3>
-          <p class="text-xs text-slate-600">Simpan atau tangkap layar kartu ini sebagai bukti kehadiran.</p>
+          <p class="text-xs text-slate-600">Simpan atau tangkap layar sebagai bukti kehadiran upacara.</p>
         </div>
         <div id="successBody" class="bg-slate-50 rounded-xl p-4 text-xs space-y-1.5 border border-slate-200"></div>
         <button id="btnBackToHome" type="button" class="w-full py-2.5 rounded-xl bg-brand-800 text-white text-xs font-bold">
-          Kembali ke Halaman Utama
+          Lihat Status Presensi
         </button>
       </section>
     </main>
 
     <!-- =======================================================
-         VIEW 2: ADMIN PANEL (FULL FRONTEND MANAGEMENT)
+         VIEW 2: ADMIN PANEL (FULL FRONTEND, 1 SESI)
          ======================================================= -->
     <main id="viewAdmin" class="hidden space-y-4">
 
-      <!-- BAR ADMIN -->
       <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-extrabold text-slate-900">Panel Panitia & Admin</h2>
-          <p class="text-[11px] text-slate-500">Kelola sesi, koordinat GPS, token, pegawai & audit foto langsung dari web</p>
+          <h2 class="text-sm font-extrabold text-slate-900">Panel Panitia Upacara</h2>
+          <p class="text-[11px] text-slate-500">Kelola GPS, token, pegawai & audit foto langsung dari web</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <button id="btnAdminRefresh" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">↻ Muat</button>
-          <button id="btnAdminBack" type="button" class="px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 border border-brand-200">Form Absen</button>
-          <button id="btnAdminLogout" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700 border border-red-200">Keluar</button>
+          <button id="btnAdminBack" type="button" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-xs font-bold text-brand-800 border border-brand-200">Form</button>
+          <button id="btnAdminLogout" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-xs font-bold text-red-700 border border-red-200">Keluar</button>
         </div>
       </div>
 
-      <!-- PERINGATAN PASSWORD DEFAULT -->
       <div id="defaultPwWarning" class="hidden bg-amber-100 border border-amber-400 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
-        <span>⚠️ Anda masih memakai password admin bawaan (<code>AdminHAB81</code>). Segera ubah demi keamanan data.</span>
-        <button id="btnJumpPw" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold">Ubah Sekarang</button>
+        <span>⚠️ Anda masih memakai password bawaan (<code>AdminHAB81</code>). Segera ganti sebelum hari H.</span>
+        <button id="btnJumpPw" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white font-bold">Ganti Sekarang</button>
       </div>
 
-      <!-- NAVIGASI TAB ADMIN -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button data-tab="kehadiran" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-brand-800 text-white shrink-0">Kehadiran & Audit</button>
-        <button data-tab="sesi" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Sesi & GPS</button>
+        <button data-tab="upacara" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Upacara & GPS</button>
         <button data-tab="pegawai" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Master Pegawai</button>
-        <button data-tab="pengaturan" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Pengaturan</button>
+        <button data-tab="keamanan" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Keamanan & Logo</button>
       </div>
 
       <!-- TAB 1: KEHADIRAN & AUDIT SELFIE -->
@@ -359,15 +381,14 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="grid sm:grid-cols-4 gap-2">
-            <select id="fltSesi" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
+          <div class="grid sm:grid-cols-3 gap-2">
             <select id="fltStatus" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
               <option value="">Semua Status</option>
               <option value="VALID">VALID</option>
               <option value="PERLU CEK">PERLU CEK</option>
               <option value="DITOLAK">DITOLAK</option>
             </select>
-            <input id="fltSearch" type="text" placeholder="Cari nama / NIP / unit..." class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:col-span-2" />
+            <input id="fltSearch" type="text" placeholder="Cari nama / NIP / unit kerja..." class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:col-span-2" />
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -384,10 +405,10 @@
             <table class="w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="py-2 pr-3">Waktu / Sesi</th>
-                  <th class="py-2 pr-3">Pegawai</th>
-                  <th class="py-2 pr-3">Lokasi</th>
-                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 pr-2">Jam</th>
+                  <th class="py-2 pr-2">Pegawai</th>
+                  <th class="py-2 pr-2">Lokasi</th>
+                  <th class="py-2 pr-2">Status</th>
                   <th class="py-2 text-right">Aksi</th>
                 </tr>
               </thead>
@@ -399,84 +420,103 @@
         </div>
       </section>
 
-      <!-- TAB 2: SESI & KOORDINAT GPS -->
-      <section id="tabSesi" class="hidden space-y-3">
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">Form Tambah / Edit Sesi</h3>
-            <button id="btnResetSesiForm" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">+ Sesi Baru</button>
+      <!-- TAB 2: UPACARA & GPS (1 SESI) -->
+      <section id="tabUpacara" class="hidden space-y-3">
+        <!-- KARTU TOKEN CEPAT -->
+        <div class="glass-card rounded-2xl p-4 bg-gradient-to-r from-emerald-950 to-emerald-800 text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Kode Token Upacara Aktif</p>
+            <p id="admTokenBig" class="font-mono text-3xl font-black tracking-[0.2em] mt-0.5">------</p>
           </div>
-          <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">ID Sesi (Opsional, tanpa spasi)</label>
-              <input id="sId" type="text" placeholder="Otomatis jika kosong" class="w-full px-3 py-2 rounded-lg border border-slate-300 uppercase font-mono" />
+          <div class="flex flex-wrap gap-2">
+            <button id="btnOpenProjector" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-extrabold">
+              📺 Layar Proyektor
+            </button>
+            <button id="btnAdmRotateToken" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold">
+              ↻ Acak Baru
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <h3 class="text-sm font-bold text-slate-900">Pengaturan Jadwal & Titik GPS Upacara</h3>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <div class="sm:col-span-2">
+              <label class="font-bold text-slate-700 block mb-1">Nama Upacara / Kegiatan</label>
+              <input id="uNama" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold text-slate-700 block mb-1">Nama Lokasi / Lapangan</label>
+              <input id="uLokasiNama" type="text" placeholder="Halaman Kantor Kemenag Kab. Pohuwato" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Nama Sesi *</label>
-              <input id="sNama" type="text" placeholder="Contoh: Upacara Puncak HAB ke-81" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Tanggal Upacara (kosongkan jika bebas uji coba)</label>
+              <input id="uTanggal" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Tanggal (YYYY-MM-DD)</label>
-              <input id="sTanggal" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">Jam Mulai</label>
-                <input id="sMulai" type="time" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">Jam Selesai</label>
-                <input id="sSelesai" type="time" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-              </div>
-            </div>
-            <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold text-slate-800">Titik Koordinat Lokasi Acara</span>
-                <button id="btnAdminUseMyLoc" type="button" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-bold">📍 Ambil Lokasi Saya Sekarang</button>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <input id="sLat" type="text" placeholder="Latitude" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono" />
-                <input id="sLng" type="text" placeholder="Longitude" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono" />
-                <input id="sRadius" type="number" min="15" max="2000" value="100" placeholder="Radius (m)" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
-              </div>
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Token Sesi (6 Karakter)</label>
-              <div class="flex gap-1.5">
-                <input id="sToken" type="text" maxlength="10" placeholder="Otomatis" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 font-mono uppercase font-bold" />
-                <button id="btnGenTokenInput" type="button" class="px-3 py-2 rounded-lg bg-slate-200 font-bold">Acak</button>
-              </div>
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Status Sesi</label>
-              <select id="sStatus" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <label class="font-bold text-slate-700 block mb-1">Status Presensi</label>
+              <select id="uStatus" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-bold">
                 <option value="AKTIF">AKTIF (Dibuka)</option>
                 <option value="TUTUP">TUTUP</option>
               </select>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Wajib Selfie Live?</label>
-              <select id="sWajibSelfie" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                <option value="YA">YA</option>
-                <option value="TIDAK">TIDAK</option>
-              </select>
+              <label class="font-bold text-slate-700 block mb-1">Jam Mulai (WITA)</label>
+              <input id="uMulai" type="time" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Wajib Radius GPS?</label>
-              <select id="sWajibLokasi" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                <option value="YA">YA</option>
-                <option value="TIDAK">TIDAK</option>
-              </select>
+              <label class="font-bold text-slate-700 block mb-1">Jam Selesai (WITA)</label>
+              <input id="uSelesai" type="time" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
-            <div class="sm:col-span-2">
-              <label class="font-bold text-slate-700 block mb-1">Keterangan Lokasi</label>
-              <input id="sKet" type="text" placeholder="Contoh: Halaman Depan Kantor" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+
+            <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-slate-800">Titik Pusat GPS & Radius Area</span>
+                <button id="btnAdminUseMyLoc" type="button" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-bold">
+                  📍 Ambil Lokasi Saya Sekarang
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-slate-500">Latitude</label>
+                  <input id="uLat" type="text" placeholder="0.45xxxx" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500">Longitude</label>
+                  <input id="uLng" type="text" placeholder="121.95xxxx" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500">Radius (m)</label>
+                  <input id="uRadius" type="number" min="15" max="2000" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Token Manual (6 Karakter)</label>
+              <input id="uToken" type="text" maxlength="10" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono uppercase font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Wajib Selfie?</label>
+                <select id="uWajibSelfie" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                  <option value="YA">YA</option>
+                  <option value="TIDAK">TIDAK</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Wajib GPS?</label>
+                <select id="uWajibLokasi" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                  <option value="YA">YA</option>
+                  <option value="TIDAK">TIDAK</option>
+                </select>
+              </div>
             </div>
           </div>
-          <button id="btnSaveSesi" type="button" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold">Simpan Sesi Kegiatan</button>
+          <button id="btnSaveUpacara" type="button" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold">
+            Simpan Pengaturan Upacara & GPS
+          </button>
         </div>
-
-        <div id="adminSesiList" class="space-y-2.5"></div>
       </section>
 
       <!-- TAB 3: MASTER PEGAWAI -->
@@ -505,19 +545,19 @@
         <div class="glass-card rounded-2xl p-4 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-900">Import Massal (Paste Excel / CSV)</h3>
-            <label class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-bold cursor-pointer hover:bg-slate-200">
-              Pilih File CSV <input id="inpCsvPegawai" type="file" accept=".csv,.txt" class="hidden" />
+            <label class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-bold cursor-pointer">
+              File CSV <input id="inpCsvPegawai" type="file" accept=".csv,.txt" class="hidden" />
             </label>
           </div>
-          <p class="text-slate-500">Format tiap baris (dipisah Tab dari Excel atau koma/titik koma):<br><code>NIP, Nama, Status, Unit Kerja, PIN</code></p>
-          <textarea id="txtImportPegawai" rows="4" placeholder="198501012010011001, Ahmad Fauzi, PNS, Subbag TU, 1234&#10;199205102023212002, Siti Rahma, PPPK, Seksi Bimas Islam, 5678"
+          <p class="text-slate-500">Format: <code>NIP, Nama, Status, Unit Kerja, PIN</code></p>
+          <textarea id="txtImportPegawai" rows="4" placeholder="198501012010011001, Ahmad Fauzi, PNS, Subbag TU, 1234"
             class="w-full p-3 rounded-xl border border-slate-300 font-mono text-[11px]"></textarea>
-          <button id="btnRunImportPegawai" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Import Sekarang</button>
+          <button id="btnRunImportPegawai" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold">Import Sekarang</button>
         </div>
 
         <div class="glass-card rounded-2xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900">Daftar Master Pegawai (<span id="pegCount">0</span>)</h3>
+            <h3 class="text-sm font-bold text-slate-900">Daftar Pegawai (<span id="pegCount">0</span>)</h3>
             <input id="fltPegSearch" type="text" placeholder="Cari NIP / nama..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
           </div>
           <div class="overflow-x-auto max-h-96 overflow-y-auto">
@@ -536,10 +576,10 @@
         </div>
       </section>
 
-      <!-- TAB 4: PENGATURAN & KEAMANAN -->
-      <section id="tabPengaturan" class="hidden space-y-3">
+      <!-- TAB 4: KEAMANAN & LOGO -->
+      <section id="tabKeamanan" class="hidden space-y-3">
         <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
-          <h3 class="text-sm font-bold text-slate-900">Identitas Instansi & Aturan Anti-Titip</h3>
+          <h3 class="text-sm font-bold text-slate-900">Identitas, Logo & Aturan Anti-Titip</h3>
           <div class="grid sm:grid-cols-2 gap-2.5">
             <div>
               <label class="font-bold text-slate-700 block mb-1">Nama Instansi</label>
@@ -550,23 +590,23 @@
               <input id="cfgJudul" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div class="sm:col-span-2">
-              <label class="font-bold text-slate-700 block mb-1">Subjudul</label>
-              <input id="cfgSubjudul" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Tagline / Tema</label>
+              <input id="cfgTagline" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div class="sm:col-span-2">
-              <label class="font-bold text-slate-700 block mb-1">URL Logo Instansi (Opsional)</label>
-              <input id="cfgLogo" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Path Logo (Default Folder <code>assets/</code>)</label>
+              <input id="cfgLogo" type="text" placeholder="./assets/logo-hab81.jpg" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Batas Maks Akurasi GPS (meter)</label>
+              <label class="font-bold text-slate-700 block mb-1">Batas Maks Akurasi GPS (m)</label>
               <input id="cfgMaxAkurasi" type="number" min="20" max="500" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Ambang Peringatan GPS (meter)</label>
+              <label class="font-bold text-slate-700 block mb-1">Ambang Peringatan GPS (m)</label>
               <input id="cfgWarnAkurasi" type="number" min="15" max="300" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Kunci 1 HP = 1 Pegawai per Sesi</label>
+              <label class="font-bold text-slate-700 block mb-1">Kunci 1 HP = 1 Pegawai</label>
               <select id="cfgKunciHp" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 <option value="YA">AKTIF (Direkomendasikan)</option>
                 <option value="TIDAK">NONAKTIF</option>
@@ -580,7 +620,7 @@
               </select>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Wajib Kode Token Sesi</label>
+              <label class="font-bold text-slate-700 block mb-1">Wajib Kode Token Upacara</label>
               <select id="cfgWajibToken" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 <option value="YA">YA</option>
                 <option value="TIDAK">TIDAK</option>
@@ -597,11 +637,13 @@
               <label class="font-bold text-slate-700 block mb-1">Wajib PIN Pegawai</label>
               <select id="cfgWajibPin" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 <option value="TIDAK">TIDAK</option>
-                <option value="YA">YA (Harus impor PIN pegawai terlebih dulu)</option>
+                <option value="YA">YA</option>
               </select>
             </div>
           </div>
-          <button id="btnSaveConfig" type="button" class="w-full py-2.5 rounded-xl bg-brand-800 text-white font-bold">Simpan Pengaturan</button>
+          <button id="btnSaveKeamanan" type="button" class="w-full py-2.5 rounded-xl bg-brand-800 text-white font-bold">
+            Simpan Pengaturan Keamanan & Logo
+          </button>
         </div>
 
         <div id="cardGantiPw" class="glass-card rounded-2xl p-4 space-y-3 text-xs">
@@ -627,6 +669,23 @@
       <input id="inpAdminPw" type="password" placeholder="Masukkan password admin"
         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
       <button id="btnDoAdminLogin" type="button" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-sm font-bold">Masuk Dashboard</button>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN IOS PWA -->
+  <div id="modalIosPwa" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Pasang di Layar Utama iPhone</h3>
+        <button data-close="modalIosPwa" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-2 text-slate-700">
+        <li>Buka link presensi ini melalui browser <b>Safari</b>.</li>
+        <li>Tekan tombol <b>Bagikan / Share</b> (ikon kotak dengan panah ke atas).</li>
+        <li>Gulir ke bawah lalu pilih <b>Tambahkan ke Layar Utama (Add to Home Screen)</b>.</li>
+        <li>Tekan <b>Tambah</b> di pojok kanan atas.</li>
+      </ol>
+      <button data-close="modalIosPwa" class="w-full py-2 rounded-xl bg-brand-800 text-white font-bold">Mengerti</button>
     </div>
   </div>
 
@@ -657,19 +716,22 @@
     </div>
   </div>
 
-  <!-- MODAL PROYEKTOR TOKEN (LAYAR PENUH) -->
-  <div id="modalProjector" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">
+  <!-- MODAL PROYEKTOR TOKEN -->
+  <div id="modalProjector" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-black text-white flex flex-col items-center justify-center p-6 text-center">
     <button data-close="modalProjector" class="absolute top-5 right-5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">✕ Tutup</button>
-    <p class="text-sm uppercase tracking-widest text-amber-400 font-bold mb-2">Kode Token Presensi Aktif</p>
-    <h2 id="projSesiName" class="text-2xl sm:text-3xl font-extrabold mb-6">Nama Sesi</h2>
-    <div id="projTokenCode" class="font-mono text-6xl sm:text-8xl font-black tracking-[0.22em] bg-white text-emerald-950 px-8 py-6 rounded-3xl shadow-2xl mb-6 select-all">------</div>
-    <p id="projClock" class="text-lg font-mono text-emerald-200 mb-6">--:--:-- WITA</p>
+    <div class="w-20 h-28 rounded-2xl bg-black border border-emerald-400/40 p-2 mb-4 shadow-xl">
+      <img src="./assets/logo-hab81.jpg" alt="HAB 81" class="w-full h-full object-contain" onerror="handleLogoError(this)" />
+    </div>
+    <p class="text-xs uppercase tracking-widest text-amber-400 font-bold mb-1">Kode Token Presensi Upacara</p>
+    <h2 id="projSesiName" class="text-xl sm:text-2xl font-extrabold mb-5">Upacara Puncak HAB ke-81</h2>
+    <div id="projTokenCode" class="font-mono text-6xl sm:text-8xl font-black tracking-[0.22em] bg-white text-emerald-950 px-8 py-6 rounded-3xl shadow-2xl mb-5 select-all">------</div>
+    <p id="projClock" class="text-base font-mono text-emerald-200 mb-5">--:--:-- WITA</p>
     <button id="btnProjRotate" type="button" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-sm shadow-lg">
       ↻ Acak Token Baru Sekarang
     </button>
   </div>
 
-  <!-- CUSTOM CONFIRM MODAL (TANPA confirm() BAWAAN BROWSER) -->
+  <!-- CUSTOM CONFIRM MODAL -->
   <div id="modalConfirm" class="hidden fixed inset-0 z-[60] bg-slate-900/70 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
       <h4 id="confirmTitle" class="text-base font-extrabold text-slate-900">Konfirmasi</h4>
@@ -681,10 +743,8 @@
     </div>
   </div>
 
-  <!-- TOAST -->
   <div id="toastWrap" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] space-y-2 w-[92%] max-w-sm pointer-events-none"></div>
 
-  <!-- GLOBAL LOADING -->
   <div id="loadingOverlay" class="hidden fixed inset-0 z-[65] bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center">
     <div class="bg-white rounded-2xl px-5 py-4 shadow-xl flex items-center gap-3 text-xs font-bold text-slate-800">
       <span class="spinner spinner-dark"></span>
@@ -698,19 +758,20 @@
     // =========================================================================
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbzaqZY41U4JbX1szOh58NedQS426cXeddK24mdgHZCh4-w73Urw5XCm0PLOU_YyrTvP/exec';
 
+    const DEFAULT_LOGO = './assets/logo-hab81.jpg';
+    const RECEIPT_KEY = 'hab81_upacara_rcpt';
+
     const TANTANGAN_POOL = [
-      'Acungkan 2 jari di samping wajah + latar acara',
-      'Tunjukkan ibu jari (jempol) + latar peserta/lokasi',
-      'Senyum dengan latar belakang spanduk/panggung',
-      'Letakkan telapak tangan di dekat bahu + latar lokasi',
-      'Toleh sedikit ke kiri sambil tampilkan area kegiatan'
+      'Acungkan 2 jari di samping wajah + latar upacara',
+      'Tunjukkan jempol + latar peserta/lapangan',
+      'Senyum dengan latar belakang spanduk/tiang bendera',
+      'Letakkan telapak tangan di dekat bahu + latar upacara',
+      'Toleh sedikit ke kiri sambil tampilkan area upacara'
     ];
 
     const state = {
       config: {},
-      sesiList: [],
-      selectedSesi: null,
-      gps: null, // { lat, lng, accuracy, distance }
+      gps: null,
       camStream: null,
       fotoBase64: '',
       tantangan: TANTANGAN_POOL[0],
@@ -718,12 +779,25 @@
       deviceUuid: '',
       hwSig: '',
       adminToken: sessionStorage.getItem('hab81_admin_token') || '',
-      adminData: { config: {}, sesi: [], pegawai: [], kehadiran: [] },
-      adminViewMode: 'table',
-      projSessionId: ''
+      adminData: { config: {}, pegawai: [], kehadiran: [] },
+      deferredPwaPrompt: null
     };
 
     const $ = id => document.getElementById(id);
+
+    // Fallback berantai jika nama ekstensi logo di folder assets berbeda
+    function handleLogoError(img) {
+      const tries = Number(img.dataset.try || 0);
+      if (tries === 0) {
+        img.dataset.try = '1';
+        img.src = './assets/logo-hab81.png';
+      } else if (tries === 1) {
+        img.dataset.try = '2';
+        img.src = './assets/LOGO_HAB_81_COLOUR%20POTRAIT.jpg';
+      } else {
+        img.outerHTML = '<svg class="w-10 h-10 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 5.6 6.2.8-4.5 4.3 1.1 6.1L12 15.8l-5.4 3 1.1-6.1-4.5-4.3 6.2-.8L12 2z"/></svg>';
+      }
+    }
 
     /* ---------- UTILITAS ---------- */
     function esc(str) {
@@ -758,7 +832,6 @@
         $('confirmOk').textContent = okLabel;
         $('confirmOk').className = `flex-1 py-2.5 rounded-xl text-xs font-bold text-white ${okClass}`;
         $('modalConfirm').classList.remove('hidden');
-
         const cleanup = result => {
           $('modalConfirm').classList.add('hidden');
           $('confirmOk').onclick = null;
@@ -823,7 +896,58 @@
       return data;
     }
 
-    /* ---------- DEVICE UUID (LOCALSTORAGE + INDEXEDDB) & HW SIGNATURE ---------- */
+    /* ---------- PWA SETUP (SERVICE WORKER & INSTALL PROMPT) ---------- */
+    function initPwa() {
+      const updateNet = () => $('offlineBanner').classList.toggle('hidden', navigator.onLine);
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
+      updateNet();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone || sessionStorage.getItem('pwa_banner_dismissed') === '1') return;
+
+      // Android / Chrome / Edge
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        state.deferredPwaPrompt = e;
+        $('pwaInstallBanner').classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        $('pwaInstallBanner').classList.add('hidden');
+        state.deferredPwaPrompt = null;
+        showToast('Aplikasi berhasil dipasang di layar utama HP!', 'success');
+      });
+
+      // iOS Safari (tidak punya event beforeinstallprompt)
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        $('btnInstallPwa').textContent = 'Cara Pasang';
+        $('pwaInstallBanner').classList.remove('hidden');
+      }
+
+      $('btnInstallPwa').onclick = async () => {
+        if (state.deferredPwaPrompt) {
+          state.deferredPwaPrompt.prompt();
+          await state.deferredPwaPrompt.userChoice;
+          state.deferredPwaPrompt = null;
+          $('pwaInstallBanner').classList.add('hidden');
+        } else {
+          $('modalIosPwa').classList.remove('hidden');
+        }
+      };
+
+      $('btnDismissPwa').onclick = () => {
+        $('pwaInstallBanner').classList.add('hidden');
+        sessionStorage.setItem('pwa_banner_dismissed', '1');
+      };
+    }
+
+    /* ---------- DEVICE UUID & HARDWARE SIGNATURE ---------- */
     function idbReadWrite(uuidToSave) {
       return new Promise(resolve => {
         try {
@@ -838,10 +962,8 @@
               const db = req.result;
               const tx = db.transaction('meta', uuidToSave ? 'readwrite' : 'readonly');
               const st = tx.objectStore('meta');
-              if (uuidToSave) {
-                st.put(uuidToSave, 'device_uuid');
-                resolve(uuidToSave);
-              } else {
+              if (uuidToSave) { st.put(uuidToSave, 'device_uuid'); resolve(uuidToSave); }
+              else {
                 const g = st.get('device_uuid');
                 g.onsuccess = () => resolve(g.result || '');
                 g.onerror = () => resolve('');
@@ -857,14 +979,11 @@
       try { id = localStorage.getItem('hab81_device_uuid') || ''; } catch (e) {}
       const idbVal = await idbReadWrite('');
       if (!id && idbVal) id = idbVal;
-      if (!id) {
-        id = (crypto.randomUUID ? crypto.randomUUID() : ('dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10)));
-      }
+      if (!id) id = (crypto.randomUUID ? crypto.randomUUID() : ('dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10)));
       try { localStorage.setItem('hab81_device_uuid', id); } catch (e) {}
       await idbReadWrite(id);
       state.deviceUuid = id;
 
-      // Hardware Signature ringan untuk deteksi Incognito
       let glRenderer = '';
       try {
         const c = document.createElement('canvas');
@@ -897,115 +1016,106 @@
     async function loadPublicInit() {
       if (!GAS_URL || GAS_URL.includes('TEMPEL_URL_WEB_APP')) {
         $('setupBanner').classList.remove('hidden');
-        $('sesiContainer').innerHTML = '<div class="text-xs text-red-600 font-semibold text-center py-4">Hubungkan URL GAS terlebih dahulu pada file index.html.</div>';
+        $('infoLokasiNama').textContent = 'GAS_URL belum diatur di index.html';
         return;
       }
       try {
         const data = await apiPost({ action: 'public_init' });
         state.config = data.config || {};
-        state.sesiList = data.sesi || [];
         applyBranding(state.config);
 
-        // Datalist unit kerja
         $('dlUnitKerja').innerHTML = (data.unit_kerja_list || []).map(u => `<option value="${esc(u)}"></option>`).join('');
+
+        // Status upacara
+        const isOpen = state.config.status_absen === 'AKTIF';
+        $('badgeStatusAbsen').textContent = isOpen ? 'DIBUKA' : 'DITUTUP';
+        $('badgeStatusAbsen').className = isOpen
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 shrink-0'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 shrink-0';
+        $('infoLokasiNama').textContent = state.config.lokasi_nama || 'Area Upacara';
+        $('infoMetaLine').innerHTML = `
+          <span>📅 ${esc(state.config.tanggal || 'Fleksibel')}</span>
+          <span>⏰ ${esc(state.config.jam_mulai || '--:--')}–${esc(state.config.jam_selesai || '--:--')} WITA</span>
+          <span>📍 Radius ${esc(state.config.radius_m || 100)}m</span>
+        `;
+        $('warnClosed').classList.toggle('hidden', isOpen);
+        $('warnNoGpsSet').classList.toggle('hidden', !(state.config.wajib_lokasi === 'YA' && !state.config.lokasi_terpasang));
 
         // Toggles form
         $('wrapTokenSesi').classList.toggle('hidden', state.config.wajib_token !== 'YA');
         const needPin = state.config.wajib_pin === 'YA';
         $('wrapPin').classList.toggle('hidden', !needPin);
         $('riwPin').classList.toggle('hidden', !needPin);
+        $('secLokasi').classList.toggle('hidden', state.config.wajib_lokasi !== 'YA');
+        $('secKamera').classList.toggle('hidden', state.config.wajib_selfie !== 'YA');
 
         const lockFields = state.config.wajib_terdaftar === 'YA';
         $('inpNama').disabled = lockFields;
         $('inpStatusPeg').disabled = lockFields;
         $('inpUnitKerja').disabled = lockFields;
 
-        renderSesiCards();
+        renderReceiptOrForm();
+        renderGpsBox();
       } catch (err) {
-        $('sesiContainer').innerHTML = `<div class="text-xs text-red-600 font-semibold text-center py-4">${esc(err.message)}</div>`;
+        $('infoLokasiNama').textContent = err.message;
+        showToast(err.message, 'error');
       }
     }
 
     function applyBranding(cfg) {
       $('hdrInstansi').textContent = cfg.nama_instansi || 'Kantor Kementerian Agama Kab. Pohuwato';
-      $('hdrJudul').textContent = cfg.judul_kegiatan || 'Hari Amal Bakti (HAB) ke-81';
-      $('hdrSubjudul').textContent = cfg.subjudul || 'Daftar Hadir Digital Terverifikasi Lokasi & Selfie';
-      document.title = (cfg.judul_kegiatan || 'HAB ke-81') + ' — Daftar Hadir Online';
-      if (cfg.logo_url) {
-        $('logoWrap').innerHTML = `<img src="${esc(cfg.logo_url)}" alt="Logo" class="w-full h-full object-contain bg-white p-1" onerror="this.remove()" />`;
+      $('hdrJudul').textContent = cfg.nama_upacara || cfg.judul_kegiatan || 'Upacara Puncak HAB ke-81';
+      $('hdrTagline').textContent = cfg.tagline || 'Bersama dalam Harmoni, Berdampak untuk Negeri, Wujudkan Indonesia Maju';
+      document.title = (cfg.nama_upacara || 'Upacara HAB ke-81') + ' — Presensi Online';
+      const logoSrc = cfg.logo_url || DEFAULT_LOGO;
+      const img = $('hdrLogoImg');
+      if (img && img.getAttribute('src') !== logoSrc) {
+        img.dataset.try = '0';
+        img.src = logoSrc;
       }
     }
 
-    function renderSesiCards() {
-      $('sesiCountBadge').textContent = state.sesiList.length + ' Aktif';
-      if (!state.sesiList.length) {
-        state.selectedSesi = null;
-        $('formAbsenWrap').classList.add('hidden');
-        $('alreadyCheckedCard').classList.add('hidden');
-        $('sesiContainer').innerHTML = '<div class="text-xs text-slate-500 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-300">Belum ada sesi kegiatan yang sedang dibuka oleh panitia.</div>';
-        return;
-      }
-
-      if (!state.selectedSesi || !state.sesiList.some(s => s.session_id === state.selectedSesi.session_id)) {
-        state.selectedSesi = state.sesiList[0];
-      }
-
-      $('sesiContainer').innerHTML = state.sesiList.map(s => {
-        const active = state.selectedSesi.session_id === s.session_id;
-        const locSaved = localStorage.getItem('hab81_rcpt_' + s.session_id);
-        return `
-          <button type="button" data-pick-sesi="${esc(s.session_id)}"
-            class="w-full text-left p-3.5 rounded-xl border-2 transition ${active ? 'border-brand-700 bg-brand-50/60' : 'border-slate-200 bg-white hover:border-slate-300'}">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-sm font-extrabold text-slate-900">${esc(s.nama_sesi)}</p>
-                <p class="text-[11px] text-slate-600 mt-0.5">${esc(s.tanggal || 'Tanggal fleksibel')} • ${esc(s.jam_mulai || '--:--')}–${esc(s.jam_selesai || '--:--')} WITA • Radius ${esc(s.radius_m)}m</p>
-                ${s.keterangan ? `<p class="text-[11px] text-slate-500 mt-1">${esc(s.keterangan)}</p>` : ''}
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                ${locSaved ? '<span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">✓ Sudah Hadir</span>' : '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Aktif</span>'}
-                ${!s.lokasi_terpasang && s.wajib_lokasi === 'YA' ? '<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">GPS belum diatur</span>' : ''}
-              </div>
-            </div>
-          </button>`;
-      }).join('');
-
-      document.querySelectorAll('[data-pick-sesi]').forEach(btn => {
-        btn.onclick = () => {
-          state.selectedSesi = state.sesiList.find(x => x.session_id === btn.dataset.pickSesi);
-          state.gps = null;
-          renderSesiCards();
-          updateSessionView();
-        };
-      });
-
-      updateSessionView();
-    }
-
-    function updateSessionView() {
-      const s = state.selectedSesi;
-      if (!s) return;
+    function renderReceiptOrForm() {
       $('successCard').classList.add('hidden');
-      const rawReceipt = localStorage.getItem('hab81_rcpt_' + s.session_id);
-
+      const rawReceipt = localStorage.getItem(RECEIPT_KEY);
       if (rawReceipt) {
         stopCamera();
         const r = JSON.parse(rawReceipt);
         $('formAbsenWrap').classList.add('hidden');
         $('alreadyCheckedCard').classList.remove('hidden');
         $('alreadyCheckedDetail').innerHTML = `
-          <div><b>Kode Bukti:</b> <span class="font-mono">${esc(r.id_absen)}</span></div>
+          <div><b>Kode Bukti:</b> <span class="font-mono font-bold">${esc(r.id_absen)}</span></div>
           <div><b>Nama / NIP:</b> ${esc(r.nama)} (${esc(r.nip)})</div>
           <div><b>Unit Kerja:</b> ${esc(r.unit_kerja)}</div>
-          <div><b>Waktu:</b> ${esc(r.timestamp)} WITA</div>
-          <div><b>Status:</b> ${esc(r.status_validasi)}</div>
+          <div><b>Waktu WITA:</b> ${esc(r.timestamp)}</div>
+          <div><b>Status:</b> <span class="font-bold text-emerald-700">${esc(r.status_validasi)}</span></div>
         `;
       } else {
         $('alreadyCheckedCard').classList.add('hidden');
         $('formAbsenWrap').classList.remove('hidden');
-        $('secLokasi').classList.toggle('hidden', s.wajib_lokasi !== 'YA');
-        $('secKamera').classList.toggle('hidden', s.wajib_selfie !== 'YA');
-        renderGpsBox();
+      }
+    }
+
+    async function verifySavedReceipt() {
+      const raw = localStorage.getItem(RECEIPT_KEY);
+      if (!raw) return renderReceiptOrForm();
+      const r = JSON.parse(raw);
+      setLoading(true, 'Memeriksa status bukti di server...');
+      try {
+        const res = await apiPost({ action: 'verifikasi_bukti', id_absen: r.id_absen, device_uuid: state.deviceUuid });
+        if (!res.exists) {
+          localStorage.removeItem(RECEIPT_KEY);
+          showToast('Data sebelumnya telah direset panitia. Form dibuka kembali.', 'warn');
+        } else {
+          r.status_validasi = res.status_validasi || r.status_validasi;
+          localStorage.setItem(RECEIPT_KEY, JSON.stringify(r));
+          showToast('Status saat ini: ' + r.status_validasi, 'success');
+        }
+        renderReceiptOrForm();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -1022,7 +1132,7 @@
         $('inpStatusPeg').value = res.pegawai.status_pegawai || 'PNS';
         $('inpUnitKerja').value = res.pegawai.unit_kerja;
         $('pegInfoMsg').className = 'text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
-        $('pegInfoMsg').textContent = '✓ Data ditemukan: ' + res.pegawai.nama + ' (' + res.pegawai.unit_kerja + ')';
+        $('pegInfoMsg').textContent = '✓ Ditemukan: ' + res.pegawai.nama + ' (' + res.pegawai.unit_kerja + ')';
         $('pegInfoMsg').classList.remove('hidden');
       } catch (err) {
         $('pegInfoMsg').className = 'text-xs font-semibold px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
@@ -1039,27 +1149,23 @@
 
     /* ---------- GEOLOCATION GPS ---------- */
     function fetchGpsLocation() {
-      if (!navigator.geolocation) {
-        return showToast('Browser ini tidak mendukung deteksi lokasi GPS.', 'error');
-      }
+      if (!navigator.geolocation) return showToast('Browser tidak mendukung GPS.', 'error');
       $('gpsStatusBox').innerHTML = '<div class="flex items-center gap-2 text-brand-800 font-semibold"><span class="spinner spinner-dark"></span> Mengunci satelit GPS akurasi tinggi...</div>';
 
       navigator.geolocation.getCurrentPosition(
         pos => {
           const { latitude, longitude, accuracy } = pos.coords;
-          const s = state.selectedSesi;
-          let dist = -1;
-          if (s && s.lokasi_terpasang) {
-            dist = Math.round(haversine(latitude, longitude, Number(s.lat), Number(s.lng)));
-          }
+          const dist = state.config.lokasi_terpasang
+            ? Math.round(haversine(latitude, longitude, Number(state.config.lat), Number(state.config.lng)))
+            : -1;
           state.gps = { lat: latitude, lng: longitude, accuracy: Math.round(accuracy), distance: dist };
           renderGpsBox();
         },
         err => {
           const msg = {
-            1: 'Izin lokasi ditolak. Aktifkan izin Lokasi pada pengaturan browser Anda.',
-            2: 'Sinyal GPS tidak tersedia. Coba pindah ke area terbuka.',
-            3: 'Waktu habis mengambil lokasi. Tekan Ambil Lokasi sekali lagi.'
+            1: 'Izin lokasi ditolak. Aktifkan izin Lokasi pada pengaturan browser.',
+            2: 'Sinyal GPS tidak tersedia. Pindah ke area terbuka lalu ulangi.',
+            3: 'Waktu habis mengambil lokasi. Tekan Ambil Lokasi kembali.'
           }[err.code] || 'Gagal membaca lokasi.';
           $('gpsStatusBox').className = 'rounded-xl p-3.5 border border-red-200 bg-red-50 text-xs text-red-700 font-semibold';
           $('gpsStatusBox').textContent = '✕ ' + msg;
@@ -1070,36 +1176,33 @@
 
     function renderGpsBox() {
       const box = $('gpsStatusBox');
-      const s = state.selectedSesi;
       if (!state.gps) {
         box.className = 'rounded-xl p-3.5 border border-slate-200 bg-slate-50 text-xs space-y-1';
-        box.innerHTML = '<p class="font-semibold text-slate-700">Lokasi belum diambil.</p><p class="text-slate-500">Tekan tombol <b>Ambil Lokasi</b> saat Anda sudah berada di area kegiatan.</p>';
+        box.innerHTML = '<p class="font-semibold text-slate-700">Lokasi belum diambil.</p><p class="text-slate-500">Tekan tombol <b>Ambil Lokasi</b> saat berada di area upacara.</p>';
         return;
       }
-
       const maxAk = Number(state.config.max_akurasi_m || 150);
-      const radius = Number((s && s.radius_m) || 100);
+      const radius = Number(state.config.radius_m || 100);
       const accBad = state.gps.accuracy > maxAk;
-      const outRadius = s && s.lokasi_terpasang && state.gps.distance > radius;
+      const outRadius = state.config.lokasi_terpasang && state.gps.distance > radius;
 
-      if (!s || !s.lokasi_terpasang) {
+      if (!state.config.lokasi_terpasang) {
         box.className = 'rounded-xl p-3.5 border border-amber-300 bg-amber-50 text-xs space-y-1 text-amber-900';
-        box.innerHTML = `<p class="font-bold">⚠️ Koordinat acara belum diatur panitia di menu Admin.</p><p class="font-mono">Lokasi Anda: ${state.gps.lat.toFixed(6)}, ${state.gps.lng.toFixed(6)} (±${state.gps.accuracy}m)</p>`;
+        box.innerHTML = `<p class="font-bold">⚠️ Koordinat upacara belum diatur panitia di Admin.</p><p class="font-mono">${state.gps.lat.toFixed(6)}, ${state.gps.lng.toFixed(6)} (±${state.gps.accuracy}m)</p>`;
         return;
       }
-
       if (accBad || outRadius) {
         box.className = 'rounded-xl p-3.5 border border-red-200 bg-red-50 text-xs space-y-1 text-red-800';
         box.innerHTML = `
-          <p class="font-bold">✕ ${outRadius ? 'Di Luar Area Kegiatan!' : 'Akurasi GPS Terlalu Rendah!'}</p>
-          <p>Jarak Anda: <b>${state.gps.distance}m</b> (Batas radius: <b>${radius}m</b>) • Akurasi: <b>±${state.gps.accuracy}m</b> (Batas ±${maxAk}m)</p>
+          <p class="font-bold">✕ ${outRadius ? 'Di Luar Area Upacara!' : 'Akurasi GPS Terlalu Rendah!'}</p>
+          <p>Jarak Anda: <b>${state.gps.distance}m</b> (batas <b>${radius}m</b>) • Akurasi: <b>±${state.gps.accuracy}m</b> (maks ±${maxAk}m)</p>
           <p class="font-mono text-[11px]">${state.gps.lat.toFixed(6)}, ${state.gps.lng.toFixed(6)}</p>
         `;
       } else {
         box.className = 'rounded-xl p-3.5 border border-emerald-200 bg-emerald-50 text-xs space-y-1 text-emerald-900';
         box.innerHTML = `
-          <p class="font-bold">✓ Lokasi Terverifikasi di Dalam Area</p>
-          <p>Jarak dari titik acara: <b>${state.gps.distance}m</b> / batas ${radius}m • Akurasi GPS: <b>±${state.gps.accuracy}m</b></p>
+          <p class="font-bold">✓ Lokasi Terverifikasi di Area Upacara</p>
+          <p>Jarak dari titik upacara: <b>${state.gps.distance}m</b> / ${radius}m • Akurasi: <b>±${state.gps.accuracy}m</b></p>
           <p class="font-mono text-[11px]">${state.gps.lat.toFixed(6)}, ${state.gps.lng.toFixed(6)}</p>
         `;
       }
@@ -1107,15 +1210,14 @@
 
     /* ---------- KAMERA LIVE & WATERMARK ---------- */
     function acakTantangan() {
-      const idx = Math.floor(Math.random() * TANTANGAN_POOL.length);
-      state.tantangan = TANTANGAN_POOL[idx];
+      state.tantangan = TANTANGAN_POOL[Math.floor(Math.random() * TANTANGAN_POOL.length)];
       state.kodeVerif = randShort(4);
       $('txtTantangan').textContent = state.tantangan;
     }
 
     async function startCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        return showToast('Browser tidak mendukung kamera langsung (pastikan memakai HTTPS).', 'error');
+        return showToast('Browser tidak mendukung kamera langsung (pastikan HTTPS).', 'error');
       }
       stopCamera();
       try {
@@ -1135,7 +1237,7 @@
         $('btnRetakeCam').classList.add('hidden');
         state.fotoBase64 = '';
       } catch (err) {
-        showToast('Izin kamera ditolak atau tidak ditemukan: ' + err.message, 'error');
+        showToast('Izin kamera ditolak/tidak ditemukan: ' + err.message, 'error');
       }
     }
 
@@ -1150,37 +1252,28 @@
 
     function captureSnapshot() {
       const video = $('camVideo');
-      if (!video.videoWidth) return showToast('Kamera belum siap, tunggu sesaat.', 'warn');
+      if (!video.videoWidth) return showToast('Kamera belum siap.', 'warn');
 
       const canvas = $('camCanvas');
-      const maxW = 720;
-      const scale = Math.min(1, maxW / video.videoWidth);
+      const scale = Math.min(1, 720 / video.videoWidth);
       const w = Math.round(video.videoWidth * scale);
       const h = Math.round(video.videoHeight * scale);
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');
-
-      // Gambar tidak di-mirror agar teks spanduk di belakang terbaca normal
       ctx.drawImage(video, 0, 0, w, h);
 
-      // Bar watermark hitam semi-transparan di bawah
-      const barH = Math.max(92, Math.round(h * 0.2));
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      const barH = Math.max(92, Math.round(h * 0.21));
+      ctx.fillStyle = 'rgba(4, 47, 26, 0.78)';
       ctx.fillRect(0, h - barH, w, barH);
 
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = `bold ${Math.max(13, Math.round(w * 0.024))}px sans-serif`;
-      const sName = state.selectedSesi ? state.selectedSesi.nama_sesi : 'HAB ke-81';
-      ctx.fillText(`${state.config.judul_kegiatan || 'HAB ke-81'} | ${sName}`, 12, h - barH + 22);
+      ctx.fillStyle = '#facc15';
+      ctx.font = `bold ${Math.max(13, Math.round(w * 0.025))}px sans-serif`;
+      ctx.fillText(`${state.config.nama_upacara || 'Upacara Puncak HAB ke-81'}`, 12, h - barH + 22);
 
       ctx.fillStyle = '#ffffff';
-      const fontSz = Math.max(11, Math.round(w * 0.019));
-      ctx.font = `${fontSz}px monospace`;
-      const nama = $('inpNama').value.trim() || 'Peserta';
-      const nip = $('inpNip').value.trim() || '-';
-      ctx.fillText(`${nama} (${nip})`, 12, h - barH + 42);
-
+      ctx.font = `${Math.max(11, Math.round(w * 0.019))}px monospace`;
+      ctx.fillText(`${$('inpNama').value.trim() || 'Peserta'} (${$('inpNip').value.trim() || '-'})`, 12, h - barH + 42);
       const gpsTxt = state.gps
         ? `GPS: ${state.gps.lat.toFixed(5)}, ${state.gps.lng.toFixed(5)} (±${state.gps.accuracy}m | Jarak ${state.gps.distance >= 0 ? state.gps.distance + 'm' : '-'})`
         : 'GPS: Belum diambil';
@@ -1195,56 +1288,45 @@
       $('btnCaptureCam').classList.add('hidden');
       $('btnRetakeCam').classList.remove('hidden');
       stopCamera();
-      showToast('Foto selfie & stempel lokasi berhasil diambil.', 'success');
+      showToast('Foto selfie & stempel lokasi siap dikirim.', 'success');
     }
 
     /* ---------- SUBMIT PRESENSI ---------- */
     async function submitAbsen() {
-      const s = state.selectedSesi;
-      if (!s) return showToast('Pilih sesi kegiatan terlebih dahulu.', 'warn');
+      if (state.config.status_absen !== 'AKTIF') return showToast('Presensi upacara sedang ditutup.', 'error');
       if (state.config.wajib_token === 'YA' && !$('inpTokenSesi').value.trim()) {
-        return showToast('Masukkan Kode Token Sesi dari panitia.', 'warn');
+        return showToast('Masukkan Kode Token Upacara dari panitia.', 'warn');
       }
       const nip = $('inpNip').value.trim();
       const nama = $('inpNama').value.trim();
       const unit = $('inpUnitKerja').value.trim();
-      if (!nip || !nama || !unit) {
-        return showToast('Lengkapi NIP, Nama Lengkap, dan Unit Kerja.', 'warn');
+      if (!nip || !nama || !unit) return showToast('Lengkapi NIP, Nama Lengkap, dan Unit Kerja.', 'warn');
+      if (state.config.wajib_pin === 'YA' && !$('inpPin').value.trim()) return showToast('Masukkan PIN Pegawai.', 'warn');
+
+      if (state.config.wajib_lokasi === 'YA') {
+        if (!state.gps) return showToast('Ambil lokasi GPS terlebih dahulu (Langkah 2).', 'warn');
+        if (!state.config.lokasi_terpasang) return showToast('Titik GPS upacara belum diatur panitia.', 'error');
+        if (state.gps.accuracy > Number(state.config.max_akurasi_m || 150)) return showToast('Akurasi GPS belum memenuhi batas.', 'warn');
+        if (state.gps.distance > Number(state.config.radius_m || 100)) return showToast('Anda berada di luar radius lokasi upacara.', 'error');
       }
-      if (state.config.wajib_pin === 'YA' && !$('inpPin').value.trim()) {
-        return showToast('Masukkan PIN Pegawai Anda.', 'warn');
+      if (state.config.wajib_selfie === 'YA' && !state.fotoBase64) {
+        return showToast('Ambil foto selfie langsung terlebih dahulu (Langkah 3).', 'warn');
       }
-      if (s.wajib_lokasi === 'YA') {
-        if (!state.gps) return showToast('Ambil lokasi GPS terlebih dahulu (Langkah 3).', 'warn');
-        if (!s.lokasi_terpasang) return showToast('Koordinat acara belum diatur panitia.', 'error');
-        if (state.gps.accuracy > Number(state.config.max_akurasi_m || 150)) {
-          return showToast('Akurasi GPS belum memenuhi syarat. Ulangi di area terbuka.', 'warn');
-        }
-        if (state.gps.distance > Number(s.radius_m || 100)) {
-          return showToast('Anda masih berada di luar radius lokasi kegiatan.', 'error');
-        }
-      }
-      if (s.wajib_selfie === 'YA' && !state.fotoBase64) {
-        return showToast('Ambil foto selfie langsung di lokasi terlebih dahulu (Langkah 4).', 'warn');
-      }
-      if (!$('chkPernyataan').checked) {
-        return showToast('Centang pernyataan kehadiran pribadi terlebih dahulu.', 'warn');
-      }
+      if (!$('chkPernyataan').checked) return showToast('Centang pernyataan kehadiran pribadi.', 'warn');
 
       const ok = await customConfirm(
         'Kirim Kehadiran?',
-        `Data atas nama ${nama} (${nip}) akan dikunci pada perangkat ini untuk sesi "${s.nama_sesi}".`,
-        'Ya, Kirim Sekarang',
+        `Presensi atas nama ${nama} (${nip}) akan dikunci pada perangkat ini untuk Upacara HAB ke-81.`,
+        'Ya, Kirim',
         'bg-brand-800 hover:bg-brand-900'
       );
       if (!ok) return;
 
-      setLoading(true, 'Memvalidasi lokasi, perangkat & mengunggah selfie...');
+      setLoading(true, 'Memvalidasi lokasi, perangkat & menyimpan selfie...');
       $('btnSubmitAbsen').disabled = true;
       try {
         const res = await apiPost({
           action: 'submit_absen',
-          session_id: s.session_id,
           token_sesi: $('inpTokenSesi').value.trim().toUpperCase(),
           nip,
           pin: $('inpPin').value.trim(),
@@ -1262,21 +1344,20 @@
         });
 
         const rcpt = res.receipt;
-        localStorage.setItem('hab81_rcpt_' + s.session_id, JSON.stringify(rcpt));
+        localStorage.setItem(RECEIPT_KEY, JSON.stringify(rcpt));
         $('formAbsenWrap').classList.add('hidden');
         $('successCard').classList.remove('hidden');
         $('successBody').innerHTML = `
           ${rcpt.foto_thumb ? `<img src="${esc(rcpt.foto_thumb)}" class="w-full max-h-56 object-cover rounded-lg mb-2 border border-slate-200" alt="Selfie" />` : ''}
           <div><b>Kode Bukti:</b> <span class="font-mono font-bold">${esc(rcpt.id_absen)}</span></div>
-          <div><b>Sesi:</b> ${esc(rcpt.nama_sesi)}</div>
           <div><b>Nama / NIP:</b> ${esc(rcpt.nama)} (${esc(rcpt.nip)})</div>
           <div><b>Status / Unit:</b> ${esc(rcpt.status_pegawai)} • ${esc(rcpt.unit_kerja)}</div>
           <div><b>Waktu WITA:</b> ${esc(rcpt.timestamp)}</div>
           <div><b>Jarak / Akurasi:</b> ${rcpt.jarak_m >= 0 ? rcpt.jarak_m + 'm' : '-'} (±${rcpt.akurasi_m}m)</div>
-          <div><b>Status Validasi:</b> <span class="font-bold ${rcpt.status_validasi === 'VALID' ? 'text-emerald-700' : 'text-amber-700'}">${esc(rcpt.status_validasi)}</span></div>
+          <div><b>Validasi:</b> <span class="font-bold ${rcpt.status_validasi === 'VALID' ? 'text-emerald-700' : 'text-amber-700'}">${esc(rcpt.status_validasi)}</span></div>
           ${rcpt.catatan ? `<div class="text-amber-700"><b>Catatan:</b> ${esc(rcpt.catatan)}</div>` : ''}
         `;
-        showToast('Kehadiran berhasil disimpan!', 'success');
+        showToast('Kehadiran upacara berhasil tercatat!', 'success');
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
@@ -1285,7 +1366,6 @@
       }
     }
 
-    /* ---------- CEK RIWAYAT MANDIRI ---------- */
     async function cariRiwayatSaya() {
       const nip = $('riwNip').value.trim();
       const pin = $('riwPin').value.trim();
@@ -1294,14 +1374,14 @@
       try {
         const res = await apiPost({ action: 'cek_riwayat_saya', nip, pin, device_uuid: state.deviceUuid });
         if (!res.data.length) {
-          $('riwResult').innerHTML = '<p class="text-xs text-slate-500 text-center py-3">Tidak ditemukan catatan presensi untuk perangkat/NIP ini.</p>';
+          $('riwResult').innerHTML = '<p class="text-xs text-slate-500 text-center py-3">Tidak ditemukan bukti hadir untuk perangkat/NIP ini.</p>';
           return;
         }
         $('riwResult').innerHTML = res.data.map(r => `
           <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs flex gap-3 items-center">
             ${r.foto_thumb ? `<img src="${esc(r.foto_thumb)}" class="w-14 h-14 rounded-lg object-cover shrink-0 border" />` : ''}
             <div class="min-w-0">
-              <p class="font-bold text-slate-900 truncate">${esc(r.nama_sesi)}</p>
+              <p class="font-bold text-slate-900 truncate">${esc(r.nama)}</p>
               <p class="text-slate-600">${esc(r.timestamp)} WITA</p>
               <p class="font-bold ${r.status_validasi === 'VALID' ? 'text-emerald-700' : 'text-amber-700'}">${esc(r.status_validasi)} • Jarak ${esc(r.jarak_m || '-')}m</p>
             </div>
@@ -1311,7 +1391,7 @@
       }
     }
 
-    /* ---------- ADMIN NAVIGATION & AUTH ---------- */
+    /* ---------- ADMIN PANEL ---------- */
     function showPesertaView() {
       $('viewAdmin').classList.add('hidden');
       $('viewPeserta').classList.remove('hidden');
@@ -1345,24 +1425,35 @@
 
     async function loadAdminDashboard() {
       if (!state.adminToken) return showPesertaView();
-      setLoading(true, 'Memuat dashboard panitia...');
+      setLoading(true, 'Memuat data panitia...');
       try {
         const res = await apiPost({ action: 'admin_dashboard', admin_token: state.adminToken });
         state.adminData = res;
+        const c = res.config || {};
         $('defaultPwWarning').classList.toggle('hidden', !res.default_pw_warning);
 
-        // Isi filter sesi
-        const curFlt = $('fltSesi').value;
-        $('fltSesi').innerHTML = '<option value="">Semua Sesi</option>' +
-          res.sesi.map(s => `<option value="${esc(s.session_id)}">${esc(s.nama_sesi)}</option>`).join('');
-        $('fltSesi').value = curFlt;
+        // Isi tab Upacara & GPS
+        $('admTokenBig').textContent = c.token_aktif || '------';
+        $('projTokenCode').textContent = c.token_aktif || '------';
+        $('projSesiName').textContent = c.nama_upacara || 'Upacara Puncak HAB ke-81';
+        $('uNama').value = c.nama_upacara || '';
+        $('uLokasiNama').value = c.lokasi_nama || '';
+        $('uTanggal').value = c.tanggal || '';
+        $('uStatus').value = (c.status_absen || 'AKTIF').toUpperCase();
+        $('uMulai').value = c.jam_mulai || '';
+        $('uSelesai').value = c.jam_selesai || '';
+        $('uLat').value = c.lat || '';
+        $('uLng').value = c.lng || '';
+        $('uRadius').value = c.radius_m || 100;
+        $('uToken').value = c.token_aktif || '';
+        $('uWajibSelfie').value = c.wajib_selfie || 'YA';
+        $('uWajibLokasi').value = c.wajib_lokasi || 'YA';
 
-        // Isi konfigurasi
-        const c = res.config || {};
+        // Isi tab Keamanan & Logo
         $('cfgInstansi').value = c.nama_instansi || '';
         $('cfgJudul').value = c.judul_kegiatan || '';
-        $('cfgSubjudul').value = c.subjudul || '';
-        $('cfgLogo').value = c.logo_url || '';
+        $('cfgTagline').value = c.tagline || '';
+        $('cfgLogo').value = c.logo_url || DEFAULT_LOGO;
         $('cfgMaxAkurasi').value = c.max_akurasi_m || 150;
         $('cfgWarnAkurasi').value = c.warn_akurasi_m || 75;
         $('cfgKunciHp').value = c.kunci_perangkat || 'YA';
@@ -1373,7 +1464,6 @@
 
         applyBranding(c);
         renderAdminKehadiran();
-        renderAdminSesiList();
         renderAdminPegawai();
       } catch (err) {
         showToast(err.message, 'error');
@@ -1384,23 +1474,20 @@
 
     function switchAdminTab(tab) {
       document.querySelectorAll('.adm-tab').forEach(b => {
-        const active = b.dataset.tab === tab;
-        b.className = active
+        b.className = b.dataset.tab === tab
           ? 'adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-brand-800 text-white shrink-0'
           : 'adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0';
       });
-      ['kehadiran', 'sesi', 'pegawai', 'pengaturan'].forEach(t => {
+      ['kehadiran', 'upacara', 'pegawai', 'keamanan'].forEach(t => {
         $('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
       });
     }
 
-    /* ---------- ADMIN: KEHADIRAN & GALERI SELFIE ---------- */
+    /* ---------- ADMIN: KEHADIRAN & GALERI ---------- */
     function getFilteredAbsen() {
-      const s = $('fltSesi').value;
       const st = $('fltStatus').value;
       const q = $('fltSearch').value.trim().toLowerCase();
       return (state.adminData.kehadiran || []).filter(r => {
-        if (s && r.session_id !== s) return false;
         if (st && r.status_validasi !== st) return false;
         if (q && !(r.nama + ' ' + r.nip + ' ' + r.unit_kerja).toLowerCase().includes(q)) return false;
         return true;
@@ -1422,25 +1509,22 @@
 
       $('absenTableBody').innerHTML = list.length ? list.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 pr-3 whitespace-nowrap">
-            <div class="font-semibold text-slate-800">${esc(r.timestamp.slice(11, 16) || r.timestamp)} WITA</div>
-            <div class="text-[10px] text-slate-500">${esc(r.nama_sesi)}</div>
-          </td>
-          <td class="py-2.5 pr-3">
+          <td class="py-2.5 pr-2 whitespace-nowrap font-mono text-[11px]">${esc(r.timestamp.slice(11, 16) || r.timestamp)}</td>
+          <td class="py-2.5 pr-2">
             <div class="font-bold text-slate-900">${esc(r.nama)}</div>
             <div class="text-[10px] text-slate-500 font-mono">${esc(r.nip)} • ${esc(r.status_pegawai)}</div>
             <div class="text-[10px] text-slate-600">${esc(r.unit_kerja)}</div>
           </td>
-          <td class="py-2.5 pr-3 whitespace-nowrap">
+          <td class="py-2.5 pr-2 whitespace-nowrap">
             <div>${r.jarak_m ? esc(r.jarak_m) + 'm' : '-'} (±${esc(r.akurasi_m || '-')}m)</div>
-            ${r.catatan_admin ? `<div class="text-[10px] text-amber-700 max-w-[140px] truncate" title="${esc(r.catatan_admin)}">${esc(r.catatan_admin)}</div>` : ''}
+            ${r.catatan_admin ? `<div class="text-[10px] text-amber-700 max-w-[130px] truncate" title="${esc(r.catatan_admin)}">${esc(r.catatan_admin)}</div>` : ''}
           </td>
-          <td class="py-2.5 pr-3">${statusBadge(r.status_validasi)}</td>
+          <td class="py-2.5 pr-2">${statusBadge(r.status_validasi)}</td>
           <td class="py-2.5 text-right whitespace-nowrap space-x-1">
-            <button data-audit="${esc(r.id_absen)}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Foto/Cek</button>
-            <button data-del-abs="${esc(r.id_absen)}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 font-bold text-red-700">Hapus</button>
+            <button data-audit="${esc(r.id_absen)}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold">Foto</button>
+            <button data-del-abs="${esc(r.id_absen)}" class="px-2 py-1 rounded bg-red-50 text-red-700 font-bold">Hapus</button>
           </td>
-        </tr>`).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data kehadiran.</td></tr>';
+        </tr>`).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data kehadiran upacara.</td></tr>';
 
       $('absenGalleryWrap').innerHTML = list.length ? list.map(r => `
         <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm flex flex-col">
@@ -1452,16 +1536,11 @@
             <p class="font-bold text-slate-900 truncate">${esc(r.nama)}</p>
             <p class="text-slate-500 truncate">${esc(r.unit_kerja)}</p>
             <p class="text-slate-600">${esc(r.jarak_m || '-')}m (±${esc(r.akurasi_m || '-')}m)</p>
-            ${r.catatan_admin ? `<p class="text-amber-700 font-semibold truncate">${esc(r.catatan_admin)}</p>` : ''}
           </div>
         </div>`).join('') : '<p class="col-span-full text-center text-xs text-slate-400 py-6">Belum ada foto selfie.</p>';
 
-      document.querySelectorAll('[data-audit]').forEach(el => {
-        el.onclick = () => openAuditModal(el.dataset.audit);
-      });
-      document.querySelectorAll('[data-del-abs]').forEach(el => {
-        el.onclick = () => deleteAbsen(el.dataset.delAbs);
-      });
+      document.querySelectorAll('[data-audit]').forEach(el => el.onclick = () => openAuditModal(el.dataset.audit));
+      document.querySelectorAll('[data-del-abs]').forEach(el => el.onclick = () => deleteAbsen(el.dataset.delAbs));
     }
 
     function openAuditModal(idAbsen) {
@@ -1476,22 +1555,22 @@
           <div><b>Waktu WITA:</b> ${esc(r.timestamp)}</div>
           <div><b>Koordinat:</b> <span class="font-mono">${esc(r.lat)}, ${esc(r.lng)}</span></div>
           <div><b>Jarak / Akurasi:</b> ${esc(r.jarak_m || '-')}m / ±${esc(r.akurasi_m || '-')}m</div>
-          <div><b>Tantangan Pose:</b> ${esc(r.tantangan_selfie || '-')}</div>
+          <div><b>Pose:</b> ${esc(r.tantangan_selfie || '-')}</div>
           <div><b>Profil HP:</b> <span class="font-mono">${esc(r.hw_sig || '-')}</span></div>
-          ${r.foto_url ? `<div><a href="${esc(r.foto_url)}" target="_blank" class="text-brand-700 font-bold underline">Buka Foto Asli di Google Drive ↗</a></div>` : ''}
+          ${r.foto_url ? `<div><a href="${esc(r.foto_url)}" target="_blank" class="text-brand-700 font-bold underline">Buka Foto Asli di Drive ↗</a></div>` : ''}
         </div>
         <div>
           <label class="font-bold text-slate-700 block mb-1">Status Validasi</label>
           <select id="audStatus" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white mb-2">
             <option value="VALID" ${r.status_validasi === 'VALID' ? 'selected' : ''}>VALID</option>
             <option value="PERLU CEK" ${r.status_validasi === 'PERLU CEK' ? 'selected' : ''}>PERLU CEK</option>
-            <option value="DITOLAK" ${r.status_validasi === 'DITOLAK' ? 'selected' : ''}>DITOLAK (Terindikasi Titip/Curang)</option>
+            <option value="DITOLAK" ${r.status_validasi === 'DITOLAK' ? 'selected' : ''}>DITOLAK</option>
           </select>
           <input id="audCatatan" type="text" value="${esc(r.catatan_admin)}" placeholder="Catatan verifikator..." class="w-full px-3 py-2 rounded-lg border border-slate-300" />
         </div>
         <div class="flex gap-2">
           <button id="btnSaveAudit" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-800 text-white font-bold">Simpan Validasi</button>
-          <button id="btnAuditDel" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-bold">Hapus & Reset HP</button>
+          <button id="btnAuditDel" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-bold">Hapus & Reset</button>
         </div>
       `;
       $('modalDetailAbsen').classList.remove('hidden');
@@ -1499,184 +1578,44 @@
       $('btnSaveAudit').onclick = async () => {
         setLoading(true, 'Menyimpan validasi...');
         try {
-          await apiPost({
-            action: 'admin_update_absen',
-            admin_token: state.adminToken,
-            id_absen: r.id_absen,
-            status_validasi: $('audStatus').value,
-            catatan_admin: $('audCatatan').value
-          });
+          await apiPost({ action: 'admin_update_absen', admin_token: state.adminToken, id_absen: r.id_absen, status_validasi: $('audStatus').value, catatan_admin: $('audCatatan').value });
           $('modalDetailAbsen').classList.add('hidden');
-          showToast('Status validasi disimpan.', 'success');
+          showToast('Status validasi diperbarui.', 'success');
           loadAdminDashboard();
-        } catch (err) {
-          showToast(err.message, 'error');
-        } finally {
-          setLoading(false);
-        }
+        } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
       };
-
-      $('btnAuditDel').onclick = async () => {
-        $('modalDetailAbsen').classList.add('hidden');
-        deleteAbsen(r.id_absen);
-      };
+      $('btnAuditDel').onclick = () => { $('modalDetailAbsen').classList.add('hidden'); deleteAbsen(r.id_absen); };
     }
 
     async function deleteAbsen(idAbsen) {
-      const ok = await customConfirm(
-        'Hapus Data & Reset Kunci HP?',
-        'Baris kehadiran dan foto di Drive akan dihapus sehingga NIP dan perangkat tersebut bisa melakukan presensi ulang.',
-        'Hapus Sekarang'
-      );
+      const ok = await customConfirm('Hapus & Reset Kunci HP?', 'Data kehadiran dan foto di Drive akan dihapus sehingga NIP dan HP tersebut dapat absen ulang.', 'Hapus Sekarang');
       if (!ok) return;
       setLoading(true, 'Menghapus...');
       try {
         await apiPost({ action: 'admin_delete_absen', admin_token: state.adminToken, id_absen: idAbsen });
         showToast('Data dihapus & kunci perangkat direset.', 'success');
         loadAdminDashboard();
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
+      } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
     }
 
     function exportAbsenCsv() {
       const rows = getFilteredAbsen();
       if (!rows.length) return showToast('Tidak ada data untuk diekspor.', 'warn');
-      const headers = ['ID Absen', 'Waktu WITA', 'Sesi', 'NIP', 'Nama', 'Status Pegawai', 'Unit Kerja', 'Latitude', 'Longitude', 'Jarak (m)', 'Akurasi (m)', 'Status Validasi', 'Catatan', 'Link Foto'];
+      const headers = ['ID Absen', 'Waktu WITA', 'NIP', 'Nama', 'Status Pegawai', 'Unit Kerja', 'Latitude', 'Longitude', 'Jarak (m)', 'Akurasi (m)', 'Status Validasi', 'Catatan', 'Link Foto'];
       const escCsv = v => `"${String(v === undefined || v === null ? '' : v).replace(/"/g, '""')}"`;
       const lines = [headers.map(escCsv).join(',')];
       rows.forEach(r => {
         lines.push([
-          r.id_absen, r.timestamp, r.nama_sesi, `="${r.nip}"`, r.nama,
-          r.status_pegawai, r.unit_kerja, r.lat, r.lng, r.jarak_m,
-          r.akurasi_m, r.status_validasi, r.catatan_admin, r.foto_url
+          r.id_absen, r.timestamp, `="${r.nip}"`, r.nama, r.status_pegawai,
+          r.unit_kerja, r.lat, r.lng, r.jarak_m, r.akurasi_m,
+          r.status_validasi, r.catatan_admin, r.foto_url
         ].map(escCsv).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Rekap_Hadir_HAB81_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Rekap_Upacara_HAB81_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-    }
-
-    /* ---------- ADMIN: SESI & GPS ---------- */
-    function renderAdminSesiList() {
-      const list = state.adminData.sesi || [];
-      $('adminSesiList').innerHTML = list.map(s => `
-        <div class="glass-card rounded-2xl p-4 space-y-2 text-xs">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-sm text-slate-900">${esc(s.nama_sesi)}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.status === 'AKTIF' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${esc(s.status)}</span>
-              </div>
-              <p class="text-slate-500 font-mono text-[11px]">${esc(s.session_id)} • ${esc(s.tanggal || 'Bebas')} • ${esc(s.jam_mulai || '--:--')}-${esc(s.jam_selesai || '--:--')} WITA</p>
-              <p class="text-slate-600 mt-0.5">GPS: <span class="font-mono">${esc(s.lat || 'BELUM DIATUR')}, ${esc(s.lng || '-')}</span> • Radius: <b>${esc(s.radius_m)}m</b></p>
-            </div>
-            <div class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-1.5 text-center">
-              <span class="block text-[9px] font-bold text-amber-800 uppercase">Token</span>
-              <span class="font-mono font-black text-base tracking-widest text-amber-950">${esc(s.token_aktif)}</span>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <button data-proj="${esc(s.session_id)}" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white font-bold">Layar Proyektor Token</button>
-            <button data-rot="${esc(s.session_id)}" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold border border-amber-300">Acak Token</button>
-            <button data-editsesi="${esc(s.session_id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold border border-slate-300">Edit</button>
-            <button data-delsesi="${esc(s.session_id)}" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 font-bold border border-red-200">Hapus</button>
-          </div>
-        </div>`).join('');
-
-      document.querySelectorAll('[data-editsesi]').forEach(b => b.onclick = () => {
-        const s = list.find(x => x.session_id === b.dataset.editsesi);
-        if (!s) return;
-        $('sId').value = s.session_id;
-        $('sNama').value = s.nama_sesi;
-        $('sTanggal').value = s.tanggal;
-        $('sMulai').value = s.jam_mulai;
-        $('sSelesai').value = s.jam_selesai;
-        $('sLat').value = s.lat;
-        $('sLng').value = s.lng;
-        $('sRadius').value = s.radius_m || 100;
-        $('sToken').value = s.token_aktif;
-        $('sStatus').value = s.status || 'AKTIF';
-        $('sWajibSelfie').value = s.wajib_selfie || 'YA';
-        $('sWajibLokasi').value = s.wajib_lokasi || 'YA';
-        $('sKet').value = s.keterangan || '';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      document.querySelectorAll('[data-delsesi]').forEach(b => b.onclick = async () => {
-        const ok = await customConfirm('Hapus Sesi?', 'Sesi akan dihapus dari daftar (data kehadiran lama tetap aman di sheet Kehadiran).', 'Hapus Sesi');
-        if (!ok) return;
-        setLoading(true);
-        try {
-          await apiPost({ action: 'admin_delete_sesi', admin_token: state.adminToken, session_id: b.dataset.delsesi });
-          showToast('Sesi dihapus.', 'success');
-          loadAdminDashboard();
-        } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
-      });
-
-      document.querySelectorAll('[data-rot]').forEach(b => b.onclick = async () => {
-        setLoading(true, 'Mengacak token...');
-        try {
-          const res = await apiPost({ action: 'admin_rotate_token', admin_token: state.adminToken, session_id: b.dataset.rot });
-          showToast('Token baru: ' + res.token_aktif, 'success');
-          loadAdminDashboard();
-        } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
-      });
-
-      document.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => {
-        const s = list.find(x => x.session_id === b.dataset.proj);
-        if (!s) return;
-        state.projSessionId = s.session_id;
-        $('projSesiName').textContent = s.nama_sesi;
-        $('projTokenCode').textContent = s.token_aktif;
-        $('modalProjector').classList.remove('hidden');
-      });
-    }
-
-    function resetSesiForm() {
-      ['sId','sNama','sTanggal','sMulai','sSelesai','sLat','sLng','sToken','sKet'].forEach(id => $(id).value = '');
-      $('sRadius').value = 100;
-      $('sStatus').value = 'AKTIF';
-      $('sWajibSelfie').value = 'YA';
-      $('sWajibLokasi').value = 'YA';
-    }
-
-    async function saveSesiAdmin() {
-      const nama = $('sNama').value.trim();
-      if (!nama) return showToast('Nama sesi wajib diisi.', 'warn');
-      setLoading(true, 'Menyimpan sesi...');
-      try {
-        await apiPost({
-          action: 'admin_save_sesi',
-          admin_token: state.adminToken,
-          sesi: {
-            session_id: $('sId').value.trim(),
-            nama_sesi: nama,
-            tanggal: $('sTanggal').value,
-            jam_mulai: $('sMulai').value,
-            jam_selesai: $('sSelesai').value,
-            lat: $('sLat').value.trim(),
-            lng: $('sLng').value.trim(),
-            radius_m: $('sRadius').value,
-            token_aktif: $('sToken').value.trim(),
-            status: $('sStatus').value,
-            wajib_selfie: $('sWajibSelfie').value,
-            wajib_lokasi: $('sWajibLokasi').value,
-            keterangan: $('sKet').value.trim()
-          }
-        });
-        resetSesiForm();
-        showToast('Sesi kegiatan disimpan.', 'success');
-        loadAdminDashboard();
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
     }
 
     /* ---------- ADMIN: MASTER PEGAWAI ---------- */
@@ -1684,18 +1623,11 @@
       const q = $('fltPegSearch').value.trim().toLowerCase();
       const list = (state.adminData.pegawai || []).filter(p => !q || (p.nip + ' ' + p.nama + ' ' + p.unit_kerja).toLowerCase().includes(q));
       $('pegCount').textContent = (state.adminData.pegawai || []).length;
-
       $('pegTableBody').innerHTML = list.length ? list.map(p => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2 pr-2">
-            <div class="font-bold text-slate-900">${esc(p.nama)}</div>
-            <div class="font-mono text-[10px] text-slate-500">${esc(p.nip)}</div>
-          </td>
-          <td class="py-2 pr-2">
-            <span class="font-semibold">${esc(p.status_pegawai)}</span> • ${esc(p.unit_kerja)}
-            ${p.aktif === 'TIDAK' ? '<span class="ml-1 text-[10px] text-red-600 font-bold">(Nonaktif)</span>' : ''}
-          </td>
-          <td class="py-2 pr-2">${p.has_pin ? '✓ Ada' : '-'}</td>
+          <td class="py-2 pr-2"><div class="font-bold text-slate-900">${esc(p.nama)}</div><div class="font-mono text-[10px] text-slate-500">${esc(p.nip)}</div></td>
+          <td class="py-2 pr-2"><span class="font-semibold">${esc(p.status_pegawai)}</span> • ${esc(p.unit_kerja)}</td>
+          <td class="py-2 pr-2">${p.has_pin ? '✓' : '-'}</td>
           <td class="py-2 text-right whitespace-nowrap space-x-1">
             <button data-editpeg="${esc(p.nip)}" class="px-2 py-1 rounded bg-slate-100 font-bold">Edit</button>
             <button data-delpeg="${esc(p.nip)}" class="px-2 py-1 rounded bg-red-50 text-red-700 font-bold">Hapus</button>
@@ -1705,16 +1637,11 @@
       document.querySelectorAll('[data-editpeg]').forEach(b => b.onclick = () => {
         const p = state.adminData.pegawai.find(x => x.nip === b.dataset.editpeg);
         if (!p) return;
-        $('pNip').value = p.nip;
-        $('pNama').value = p.nama;
-        $('pStatus').value = p.status_pegawai;
-        $('pUnit').value = p.unit_kerja;
-        $('pPin').value = '';
-        $('pAktif').value = p.aktif;
+        $('pNip').value = p.nip; $('pNama').value = p.nama; $('pStatus').value = p.status_pegawai;
+        $('pUnit').value = p.unit_kerja; $('pPin').value = ''; $('pAktif').value = p.aktif;
       });
-
       document.querySelectorAll('[data-delpeg]').forEach(b => b.onclick = async () => {
-        const ok = await customConfirm('Hapus Pegawai?', 'Data pegawai ' + b.dataset.delpeg + ' akan dihapus dari master.', 'Hapus');
+        const ok = await customConfirm('Hapus Pegawai?', 'Hapus ' + b.dataset.delpeg + ' dari master?', 'Hapus');
         if (!ok) return;
         setLoading(true);
         try {
@@ -1726,28 +1653,17 @@
     }
 
     function parseBulkPegawai(raw) {
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const list = [];
-      lines.forEach(line => {
+      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).reduce((acc, line) => {
         const sep = line.includes('\t') ? '\t' : (line.includes(';') ? ';' : ',');
         const cols = line.split(sep).map(c => c.replace(/^["']|["']$/g, '').trim());
-        if (!cols[0] || cols[0].toLowerCase() === 'nip') return;
-        if (cols.length >= 2) {
-          list.push({
-            nip: cols[0],
-            nama: cols[1],
-            status_pegawai: cols[2] || 'PNS',
-            unit_kerja: cols[3] || '-',
-            pin: cols[4] || ''
-          });
-        }
-      });
-      return list;
+        if (!cols[0] || cols[0].toLowerCase() === 'nip') return acc;
+        if (cols.length >= 2) acc.push({ nip: cols[0], nama: cols[1], status_pegawai: cols[2] || 'PNS', unit_kerja: cols[3] || '-', pin: cols[4] || '' });
+        return acc;
+      }, []);
     }
 
-    /* ---------- EVENT LISTENERS ---------- */
+    /* ---------- EVENT BINDINGS ---------- */
     function bindEvents() {
-      // Clock
       const tick = () => {
         const txt = getWitaString();
         $('hdrClock').textContent = txt;
@@ -1755,13 +1671,10 @@
       };
       tick(); setInterval(tick, 1000);
 
-      // Modal closers
-      document.querySelectorAll('[data-close]').forEach(b => {
-        b.onclick = () => $(b.dataset.close).classList.add('hidden');
-      });
+      document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
 
-      // Peserta events
       $('btnRefreshInit').onclick = loadPublicInit;
+      $('btnVerifyAgain').onclick = verifySavedReceipt;
       $('btnCekNip').onclick = cekNipHandler;
       $('btnGetGps').onclick = fetchGpsLocation;
       $('btnAcakTantangan').onclick = acakTantangan;
@@ -1769,19 +1682,15 @@
       $('btnCaptureCam').onclick = captureSnapshot;
       $('btnRetakeCam').onclick = startCamera;
       $('btnSubmitAbsen').onclick = submitAbsen;
-      $('btnBackToHome').onclick = () => { renderSesiCards(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      $('btnBackToHome').onclick = () => { renderReceiptOrForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
       $('btnOpenRiwayat').onclick = () => $('modalRiwayat').classList.remove('hidden');
       $('btnCariRiwayat').onclick = cariRiwayatSaya;
 
-      $('btnOpenAdmin').onclick = () => {
-        if (state.adminToken) showAdminView();
-        else $('modalLoginAdmin').classList.remove('hidden');
-      };
+      $('btnOpenAdmin').onclick = () => state.adminToken ? showAdminView() : $('modalLoginAdmin').classList.remove('hidden');
       $('btnDoAdminLogin').onclick = doAdminLogin;
       $('inpAdminPw').onkeydown = e => { if (e.key === 'Enter') doAdminLogin(); };
 
-      // Admin bar & tabs
       $('btnAdminRefresh').onclick = loadAdminDashboard;
       $('btnAdminBack').onclick = showPesertaView;
       $('btnAdminLogout').onclick = async () => {
@@ -1790,14 +1699,10 @@
         sessionStorage.removeItem('hab81_admin_token');
         showPesertaView();
       };
-      $('btnJumpPw').onclick = () => {
-        switchAdminTab('pengaturan');
-        $('cardGantiPw').scrollIntoView({ behavior: 'smooth' });
-      };
+      $('btnJumpPw').onclick = () => { switchAdminTab('keamanan'); $('cardGantiPw').scrollIntoView({ behavior: 'smooth' }); };
       document.querySelectorAll('.adm-tab').forEach(b => b.onclick = () => switchAdminTab(b.dataset.tab));
 
-      // Kehadiran filters & view switcher
-      ['fltSesi', 'fltStatus'].forEach(id => $(id).onchange = renderAdminKehadiran);
+      $('fltStatus').onchange = renderAdminKehadiran;
       $('fltSearch').oninput = renderAdminKehadiran;
       $('btnViewTable').onclick = () => {
         $('absenTableWrap').classList.remove('hidden');
@@ -1813,35 +1718,62 @@
       };
       $('btnExportCsv').onclick = exportAbsenCsv;
 
-      // Sesi admin
-      $('btnResetSesiForm').onclick = resetSesiForm;
-      $('btnGenTokenInput').onclick = () => $('sToken').value = randShort(6);
+      // Token & Proyektor
+      const rotateToken = async () => {
+        setLoading(true, 'Mengacak token...');
+        try {
+          const res = await apiPost({ action: 'admin_rotate_token', admin_token: state.adminToken });
+          $('admTokenBig').textContent = res.token_aktif;
+          $('projTokenCode').textContent = res.token_aktif;
+          $('uToken').value = res.token_aktif;
+          showToast('Token baru: ' + res.token_aktif, 'success');
+        } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
+      };
+      $('btnOpenProjector').onclick = () => $('modalProjector').classList.remove('hidden');
+      $('btnAdmRotateToken').onclick = rotateToken;
+      $('btnProjRotate').onclick = rotateToken;
+
       $('btnAdminUseMyLoc').onclick = () => {
         if (!navigator.geolocation) return showToast('GPS tidak didukung.', 'error');
         setLoading(true, 'Mengambil koordinat lokasi panitia...');
         navigator.geolocation.getCurrentPosition(
           pos => {
-            $('sLat').value = pos.coords.latitude.toFixed(6);
-            $('sLng').value = pos.coords.longitude.toFixed(6);
+            $('uLat').value = pos.coords.latitude.toFixed(6);
+            $('uLng').value = pos.coords.longitude.toFixed(6);
             setLoading(false);
-            showToast(`Koordinat diambil (±${Math.round(pos.coords.accuracy)}m). Jangan lupa klik Simpan Sesi.`, 'success');
+            showToast(`Koordinat diambil (±${Math.round(pos.coords.accuracy)}m). Klik Simpan Pengaturan.`, 'success');
           },
-          err => { setLoading(false); showToast('Gagal mengambil GPS: ' + err.message, 'error'); },
+          err => { setLoading(false); showToast('Gagal GPS: ' + err.message, 'error'); },
           { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
         );
       };
-      $('btnSaveSesi').onclick = saveSesiAdmin;
-      $('btnProjRotate').onclick = async () => {
-        setLoading(true, 'Mengacak token...');
+
+      $('btnSaveUpacara').onclick = async () => {
+        setLoading(true, 'Menyimpan pengaturan upacara...');
         try {
-          const res = await apiPost({ action: 'admin_rotate_token', admin_token: state.adminToken, session_id: state.projSessionId });
-          $('projTokenCode').textContent = res.token_aktif;
+          await apiPost({
+            action: 'admin_save_config',
+            admin_token: state.adminToken,
+            config: {
+              nama_upacara: $('uNama').value,
+              lokasi_nama: $('uLokasiNama').value,
+              tanggal: $('uTanggal').value,
+              status_absen: $('uStatus').value,
+              jam_mulai: $('uMulai').value,
+              jam_selesai: $('uSelesai').value,
+              lat: $('uLat').value,
+              lng: $('uLng').value,
+              radius_m: $('uRadius').value,
+              token_aktif: $('uToken').value,
+              wajib_selfie: $('uWajibSelfie').value,
+              wajib_lokasi: $('uWajibLokasi').value
+            }
+          });
+          showToast('Pengaturan upacara & GPS disimpan.', 'success');
           loadAdminDashboard();
-          showToast('Token berhasil diperbarui!', 'success');
         } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
       };
 
-      // Pegawai admin
       $('fltPegSearch').oninput = renderAdminPegawai;
       $('btnSavePegawai').onclick = async () => {
         setLoading(true, 'Menyimpan pegawai...');
@@ -1850,12 +1782,8 @@
             action: 'admin_save_pegawai',
             admin_token: state.adminToken,
             pegawai: {
-              nip: $('pNip').value.trim(),
-              nama: $('pNama').value.trim(),
-              status_pegawai: $('pStatus').value,
-              unit_kerja: $('pUnit').value.trim(),
-              pin: $('pPin').value.trim(),
-              aktif: $('pAktif').value
+              nip: $('pNip').value.trim(), nama: $('pNama').value.trim(), status_pegawai: $('pStatus').value,
+              unit_kerja: $('pUnit').value.trim(), pin: $('pPin').value.trim(), aktif: $('pAktif').value
             }
           });
           ['pNip','pNama','pUnit','pPin'].forEach(id => $(id).value = '');
@@ -1866,13 +1794,13 @@
       $('inpCsvPegawai').onchange = e => {
         const f = e.target.files[0];
         if (!f) return;
-        const reader = new FileReader();
-        reader.onload = ev => { $('txtImportPegawai').value = ev.target.result; };
-        reader.readAsText(f);
+        const r = new FileReader();
+        r.onload = ev => $('txtImportPegawai').value = ev.target.result;
+        r.readAsText(f);
       };
       $('btnRunImportPegawai').onclick = async () => {
         const list = parseBulkPegawai($('txtImportPegawai').value);
-        if (!list.length) return showToast('Format data tidak terbaca atau kosong.', 'warn');
+        if (!list.length) return showToast('Format data kosong atau tidak sesuai.', 'warn');
         setLoading(true, `Mengimpor ${list.length} pegawai...`);
         try {
           const res = await apiPost({ action: 'admin_import_pegawai', admin_token: state.adminToken, list });
@@ -1882,9 +1810,8 @@
         } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
       };
 
-      // Pengaturan & Password
-      $('btnSaveConfig').onclick = async () => {
-        setLoading(true, 'Menyimpan pengaturan...');
+      $('btnSaveKeamanan').onclick = async () => {
+        setLoading(true, 'Menyimpan pengaturan keamanan...');
         try {
           await apiPost({
             action: 'admin_save_config',
@@ -1892,7 +1819,7 @@
             config: {
               nama_instansi: $('cfgInstansi').value,
               judul_kegiatan: $('cfgJudul').value,
-              subjudul: $('cfgSubjudul').value,
+              tagline: $('cfgTagline').value,
               logo_url: $('cfgLogo').value,
               max_akurasi_m: $('cfgMaxAkurasi').value,
               warn_akurasi_m: $('cfgWarnAkurasi').value,
@@ -1903,26 +1830,21 @@
               wajib_pin: $('cfgWajibPin').value
             }
           });
-          showToast('Pengaturan disimpan.', 'success');
+          showToast('Pengaturan keamanan & logo disimpan.', 'success');
           loadAdminDashboard();
         } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
       };
+
       $('btnChangePw').onclick = async () => {
         setLoading(true, 'Memperbarui password...');
         try {
-          const res = await apiPost({
-            action: 'admin_change_password',
-            admin_token: state.adminToken,
-            old_password: $('pwOld').value,
-            new_password: $('pwNew').value
-          });
+          const res = await apiPost({ action: 'admin_change_password', admin_token: state.adminToken, old_password: $('pwOld').value, new_password: $('pwNew').value });
           $('pwOld').value = ''; $('pwNew').value = '';
           $('defaultPwWarning').classList.add('hidden');
           showToast(res.message, 'success');
         } catch (err) { showToast(err.message, 'error'); } finally { setLoading(false); }
       };
 
-      // Matikan kamera jika pindah tab/tutup halaman
       window.addEventListener('beforeunload', stopCamera);
       document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
     }
@@ -1931,6 +1853,7 @@
       if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
         $('httpsBanner').classList.remove('hidden');
       }
+      initPwa();
       acakTantangan();
       bindEvents();
       await initDeviceIdentity();

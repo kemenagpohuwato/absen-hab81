@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hab81-upacara-v5';
+const CACHE_NAME = 'hab81-upacara-vip';
 const STATIC_FILES = [
   './',
   './index.html',

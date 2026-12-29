@@ -2055,12 +2055,62 @@
       });
     }
 
+    function parseCsvLine(line, sep) {
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const next = line[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cur += '"';
+            i++;
+          } else if (inQuotes) {
+            inQuotes = false;
+          } else if (cur.trim().length === 0) {
+            cur = '';
+            inQuotes = true;
+          } else {
+            cur += ch;
+          }
+        } else if (ch === sep && !inQuotes) {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
     function parseBulkPegawai(raw) {
-      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).reduce((acc, line) => {
-        const sep = line.includes('\t') ? '\t' : (line.includes(';') ? ';' : ',');
-        const cols = line.split(sep).map(c => c.replace(/^["']|["']$/g, '').trim());
+      const lines = String(raw || '')
+        .replace(/^\uFEFF/, '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !/^sep\s*=/i.test(l));
+
+      if (!lines.length) return [];
+
+      const first = lines[0];
+      const sep = first.includes('\t') ? '\t' : (first.includes(';') ? ';' : ',');
+
+      return lines.reduce((acc, line) => {
+        const cols = parseCsvLine(line, sep);
         if (!cols[0] || cols[0].toLowerCase() === 'nip') return acc;
-        if (cols.length >= 2) acc.push({ nip: cols[0], nama: cols[1], status_pegawai: cols[2] || 'PNS', unit_kerja: cols[3] || '-', pin: cols[4] || '' });
+        if (cols.length >= 2) {
+          acc.push({
+            nip: cols[0],
+            nama: cols[1],
+            status_pegawai: cols[2] || 'PNS',
+            unit_kerja: cols[3] || '-',
+            pin: cols[4] || ''
+          });
+        }
         return acc;
       }, []);
     }

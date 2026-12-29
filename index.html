@@ -156,16 +156,20 @@
         </div>
 
         <!-- ACTION BAR HEADER -->
-        <div class="flex items-center justify-end gap-2 mt-4">
-          <button id="btnOpenRiwayat" type="button"
-            class="px-3 py-1.5 rounded-xl bg-black/25 hover:bg-black/35 border border-white/35 backdrop-blur-[2px] text-xs font-bold text-white transition flex items-center gap-1.5">
-            <span>📄</span> <span>Bukti Hadir</span>
-          </button>
-          <button id="btnOpenAdmin" type="button"
-            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
-            <span>🔒</span> <span>Admin</span>
-          </button>
-        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 mt-4">
+         <button id="btnOpenTutorial" type="button"
+           class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white transition flex items-center gap-1.5">
+           <span>📖</span> <span>Panduan</span>
+         </button>
+         <button id="btnOpenRiwayat" type="button"
+           class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white transition flex items-center gap-1.5">
+           <span>📄</span> <span>Bukti Hadir</span>
+         </button>
+         <button id="btnOpenAdmin" type="button"
+           class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+           <span>🔒</span> <span>Admin</span>
+         </button>
+       </div>
       </header>
 
     </div>
@@ -734,6 +738,91 @@
     </main>
   </div>
 
+  <!-- Header Modal -->
+  <div class="bg-gradient-to-r from-brand-950 via-brand-900 to-brand-800 text-white px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center text-xl shrink-0 shadow">
+        📖
+      </div>
+      <div class="min-w-0">
+        <h3 class="text-base sm:text-lg font-black leading-tight">Panduan Sebelum Absensi</h3>
+        <p class="text-[11px] text-emerald-200 mt-0.5">Baca sebentar agar presensi langsung berhasil</p>
+      </div>
+    </div>
+    <button id="btnCloseTutorialX" type="button" aria-label="Tutup panduan"
+      class="text-emerald-200 hover:text-white text-lg font-bold px-1 leading-none shrink-0">✕</button>
+  </div>
+
+  <!-- Isi Tutorial (bisa digulir di layar pendek) -->
+  <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs text-slate-700">
+    <div id="tutClosedNotice" class="hidden bg-red-50 border border-red-200 text-red-700 font-bold rounded-xl px-3.5 py-2.5">
+      ⚠️ Catatan: Presensi upacara saat ini sedang ditutup oleh panitia. Anda tetap bisa membaca panduan ini terlebih dahulu.
+    </div>
+
+    <ol id="tutStepsList" class="space-y-2.5">
+      <li id="tutStepToken" class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-2xl p-3">
+        <span class="tut-step-num w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+        <div>
+          <p class="font-extrabold text-amber-950">Masukkan Kode Token Upacara</p>
+          <p class="text-amber-900/90 mt-0.5">Lihat kode token 6 karakter yang ditampilkan panitia di layar proyektor / lokasi upacara.</p>
+        </div>
+      </li>
+
+      <li class="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <span class="tut-step-num w-6 h-6 rounded-full bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+        <div>
+          <p class="font-extrabold text-slate-900">Isi Identitas & Tekan Tombol Cek</p>
+          <p class="text-slate-600 mt-0.5">Ketik NIP / ID Pegawai lalu tekan <b>Cek</b> agar data Anda tampil otomatis.<span id="tutPinNote" class="hidden"> Masukkan juga <b>PIN Pegawai</b> Anda.</span></p>
+        </div>
+      </li>
+
+      <li id="tutStepGps" class="flex items-start gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+        <span class="tut-step-num w-6 h-6 rounded-full bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+        <div>
+          <p class="font-extrabold text-emerald-950">Aktifkan GPS & Ambil Lokasi</p>
+          <p id="tutGpsDesc" class="text-emerald-900/90 mt-0.5">Aktifkan GPS HP (mode <b>Akurasi Tinggi</b>) saat berada di lokasi upacara, lalu tekan tombol <b>📍 Ambil Lokasi</b>.</p>
+        </div>
+      </li>
+
+      <li id="tutStepSelfie" class="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <span class="tut-step-num w-6 h-6 rounded-full bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">4</span>
+        <div>
+          <p class="font-extrabold text-slate-900">Foto Selfie Langsung (Tanpa Galeri)</p>
+          <p class="text-slate-600 mt-0.5">Tekan <b>📷 Buka Kamera Selfie</b>, ikuti <b>instruksi pose</b> di layar, dan pastikan wajah serta latar lapangan upacara terlihat jelas.</p>
+        </div>
+      </li>
+
+      <li class="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <span class="tut-step-num w-6 h-6 rounded-full bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">5</span>
+        <div>
+          <p class="font-extrabold text-slate-900">Kirim & Simpan Bukti Hadir</p>
+          <p class="text-slate-600 mt-0.5">Centang pernyataan kehadiran, tekan <b>Kirim Kehadiran Upacara</b>, lalu tangkap layar (screenshot) kode bukti hadir Anda.</p>
+        </div>
+      </li>
+    </ol>
+
+    <!-- Kotak Tips & Aturan Penting -->
+    <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-3.5 space-y-1.5 text-[11px] text-amber-950">
+      <p class="font-extrabold">💡 Tips Cepat Agar Tidak Gagal:</p>
+      <p>• Buka tautan lewat <b>Chrome</b> (Android) atau <b>Safari</b> (iPhone)—hindari browser bawaan di dalam WhatsApp.</p>
+      <p>• Tekan <b>Izinkan (Allow)</b> saat HP meminta izin <b>Lokasi</b> dan <b>Kamera</b>.</p>
+      <p id="tutKunciNote">• <b>1 HP = 1 Pegawai:</b> Perangkat akan dikunci setelah presensi terkirim.</p>
+    </div>
+  </div>
+
+  <!-- Footer Tombol Tetap Terlihat -->
+  <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200 space-y-2.5 shrink-0">
+    <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+      <input id="chkHideTutorial" type="checkbox" class="w-4 h-4 rounded accent-emerald-700 shrink-0" />
+      <span>Jangan tampilkan panduan otomatis lagi di HP ini</span>
+    </label>
+    <button id="btnDoneTutorial" type="button"
+      class="w-full py-3 rounded-2xl bg-brand-800 hover:bg-brand-900 text-white font-extrabold text-sm shadow-lg transition">
+      Saya Mengerti, Mulai Absen
+    </button>
+  </div>
+</div>
+  
   <!-- MODAL LOGIN ADMIN -->
   <div id="modalLoginAdmin" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
@@ -838,6 +927,7 @@
 
     const DEFAULT_LOGO = './assets/logo-hab81.png';
     const RECEIPT_KEY = 'hab81_upacara_rcpt';
+    const TUTORIAL_DISMISS_KEY = 'hab81_tutorial_hide_v1';
     const RECEIPT_LIST_KEY = 'hab81_upacara_rcpt_list';
 
     const TANTANGAN_POOL = [
@@ -1150,6 +1240,71 @@
       }
     }
 
+    /* ---------- MODAL TUTORIAL SINGKAT ---------- */
+ function updateTutorialContent() {
+   const c = state.config || {};
+   const hasConfig = Object.keys(c).length > 0;
+   const wajibToken = hasConfig ? c.wajib_token === 'YA' : true;
+   const wajibPin = hasConfig ? c.wajib_pin === 'YA' : false;
+   const wajibLokasi = hasConfig ? c.wajib_lokasi === 'YA' : true;
+   const wajibSelfie = hasConfig ? c.wajib_selfie === 'YA' : true;
+   const kunciHp = hasConfig ? c.kunci_perangkat !== 'TIDAK' : true;
+
+   const lokasiNama = c.lokasi_nama || 'lokasi upacara';
+   const radius = c.radius_m || 100;
+   const maxAkurasi = c.max_akurasi_m || 150;
+
+   $('tutClosedNotice').classList.toggle('hidden', !hasConfig || c.status_absen === 'AKTIF');
+   $('tutStepToken').classList.toggle('hidden', !wajibToken);
+   $('tutPinNote').classList.toggle('hidden', !wajibPin);
+   $('tutStepGps').classList.toggle('hidden', !wajibLokasi);
+   $('tutStepSelfie').classList.toggle('hidden', !wajibSelfie);
+
+   $('tutGpsDesc').innerHTML = `Aktifkan GPS HP (mode <b>Akurasi Tinggi</b>) saat berada di <b>${esc(lokasiNama)}</b>, lalu tekan tombol <b>📍 Ambil Lokasi</b>. Posisi Anda wajib dalam radius <b>${esc(radius)} m</b> (akurasi maks. ±${esc(maxAkurasi)} m).`;
+   $('tutKunciNote').innerHTML = kunciHp
+     ? '• <b>1 HP = 1 Pegawai:</b> Perangkat akan dikunci setelah presensi terkirim agar tidak dapat mewakili pegawai lain.'
+     : '• Pastikan NIP, Nama, dan foto selfie sesuai dengan pegawai yang hadir.';
+
+   // Urutkan ulang nomor langkah yang aktif saja
+   let stepNo = 1;
+   document.querySelectorAll('#tutStepsList > li').forEach(li => {
+     if (!li.classList.contains('hidden')) {
+       const badge = li.querySelector('.tut-step-num');
+       if (badge) badge.textContent = stepNo++;
+     }
+   });
+ }
+
+ function openTutorial() {
+   updateTutorialContent();
+   $('chkHideTutorial').checked = localStorage.getItem(TUTORIAL_DISMISS_KEY) === '1';
+   $('modalTutorial').classList.remove('hidden');
+   document.body.classList.add('overflow-hidden');
+ }
+
+ function closeTutorial(markRead = true) {
+   $('modalTutorial').classList.add('hidden');
+   document.body.classList.remove('overflow-hidden');
+   if (markRead) {
+     sessionStorage.setItem(TUTORIAL_DISMISS_KEY, '1');
+     if ($('chkHideTutorial').checked) {
+       localStorage.setItem(TUTORIAL_DISMISS_KEY, '1');
+     } else {
+       localStorage.removeItem(TUTORIAL_DISMISS_KEY);
+     }
+   }
+ }
+
+ function maybeShowTutorialOnLoad() {
+   const isPesertaVisible = !$('viewPeserta').classList.contains('hidden');
+   const alreadyChecked = Boolean(localStorage.getItem(RECEIPT_KEY));
+   const hiddenPermanent = localStorage.getItem(TUTORIAL_DISMISS_KEY) === '1';
+   const hiddenSession = sessionStorage.getItem(TUTORIAL_DISMISS_KEY) === '1';
+   if (isPesertaVisible && !alreadyChecked && !hiddenPermanent && !hiddenSession) {
+     openTutorial();
+   }
+ }
+    
     /* ---------- INIT & RENDER PESERTA ---------- */
     async function loadPublicInit() {
       if (!GAS_URL || GAS_URL.includes('TEMPEL_URL_WEB_APP')) {
@@ -1192,6 +1347,8 @@
 
         renderReceiptOrForm();
         renderGpsBox();
+        updateTutorialContent();
+        maybeShowTutorialOnLoad();
       } catch (err) {
         $('infoLokasiNama').textContent = err.message;
         showToast(err.message, 'error');
@@ -1623,6 +1780,7 @@
     }
 
     function showAdminView() {
+      closeTutorial(false);
       stopCamera();
       $('viewPeserta').classList.add('hidden');
       $('viewAdmin').classList.remove('hidden');
@@ -1896,6 +2054,9 @@
       document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
 
       $('btnRefreshInit').onclick = loadPublicInit;
+      $('btnOpenTutorial').onclick = openTutorial;
+      $('btnCloseTutorialX').onclick = () => closeTutorial(true);
+      $('btnDoneTutorial').onclick = () => closeTutorial(true);
       $('btnVerifyAgain').onclick = verifySavedReceipt;
       $('btnAlreadyNextPegawai').onclick = openNextPegawaiForm;
       $('btnSuccessNextPegawai').onclick = openNextPegawaiForm;

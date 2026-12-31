@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hab81-upacara-vip1';
-const STATIC_FILES = [
+const CACHE_NAME = 'absen-hab81-v3';
+const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
@@ -11,21 +11,25 @@ const STATIC_FILES = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      Promise.allSettled(STATIC_FILES.map(url => cache.add(url)))
-    )
+      Promise.allSettled(
+        PRECACHE_ASSETS.map(url =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-      )
-    )
+    caches.keys()
+      .then(keys => Promise.all(
+        keys
+          .filter(k => k.startsWith('absen-hab81-') && k !== CACHE_NAME)
+          .map(k => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
@@ -33,8 +37,6 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  // Jangan pernah cache panggilan backend Google Apps Script / Google Drive
   if (
     url.hostname.includes('script.google.com') ||
     url.hostname.includes('script.googleusercontent.com') ||
@@ -43,16 +45,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Hanya tangani file dari domain yang sama (GitHub Pages)
-  if (url.origin !== self.location.origin) return;
-
-  // Network-first untuk HTML agar pembaruan kode langsung terbaca
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match('./index.html'))
@@ -60,19 +60,18 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Stale-while-revalidate untuk aset lokal (logo, manifest, ikon)
-  event.respondWith(
-    caches.match(req).then(cached => {
-      const networkFetch = fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, clone));
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then(cached => {
+        if (cached) return cached;
+        return fetch(req).then(res => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
           }
           return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
-  );
+        });
+      })
+    );
+  }
 });

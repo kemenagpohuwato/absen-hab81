@@ -1,4 +1,4 @@
-const CACHE_NAME = 'absen-hab81-v3';
+const CACHE_NAME = 'absen-hab81-v5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
